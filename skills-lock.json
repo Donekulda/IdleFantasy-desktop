@@ -36,6 +36,13 @@
       "skillPath": "skills/git-flow-branch-creator/SKILL.md",
       "computedHash": "dea69823bedd7be090328a01c60ecebf58d925e54ef43faf365e5c82246dfebd"
     },
+    "git-guardrails-claude-code": {
+      "source": "mattpocock/skills",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "sourceType": "github",
+      "skillPath": "skills/misc/git-guardrails-claude-code/SKILL.md",
+      "computedHash": "7aa92e9d469c6cd0b24ed8accb2e4be681c44c1524d71604c06b4055b7b56482"
+    },
     "git-workflow-and-versioning": {
       "source": "addyosmani/agent-skills",
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",

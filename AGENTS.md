@@ -27,7 +27,16 @@ Instructions for AI coding agents (and humans) working in this repository.
 
 - The Android app is a tested reference, not a specification for the SDK; see
   [`sdk/AGENTS.md`](sdk/AGENTS.md) and [`sdk/docs/CONCEPT.md`](sdk/docs/CONCEPT.md).
-- Before an SDK function or struct is modelled on the Android original (`inspiration/android`), its origin
-  and the proposed SDK replacement are documented first by the
-  [`sdk-port-proposer`](.claude/agents/sdk-port-proposer.md) subagent. It writes only proposals
-  (`sdk/docs/proposals/<domain>/<name>.md`) and never touches code.
+- The SDK is meant to replace the game logic of the Android app. Before an SDK function or struct is modelled
+  on the Android original (`inspiration/android`), its origin and how the SDK would replace it in the Android
+  code base are documented first by the [`sdk-port-proposer`](.claude/agents/sdk-port-proposer.md) subagent.
+  It writes only proposals (`sdk/docs/proposals/<domain>/<name>.md`) and never touches code.
+
+## Guardrails
+
+- Claude Code hooks in [`.claude/settings.json`](.claude/settings.json) block destructive, history-rewriting and
+  publishing commands (`git push`, `reset --hard`, `--no-verify`, `cargo publish`, ...) and edits to protected
+  paths (vendored skills, `inspiration/`, secrets, the guardrails themselves). Details:
+  [agent guardrails](docs/process/agent-guardrails.md).
+- A blocked action is a hand-off, not an obstacle: tell the user what you wanted to run and why. Never work
+  around a hook by other means. Agents without hook support follow the same rules by hand.

@@ -8,6 +8,12 @@ layer = "meta"
 parent = "../index.toml"
 
 [[documents]]
+path = "agent-guardrails.md"
+title = "Agent guardrails"
+summary = "Claude Code hooks and permissions that block destructive commands and protected paths for AI agents."
+status = "draft"
+
+[[documents]]
 path = "build.md"
 title = "Build and run"
 summary = "Cargo profiles, the dev feature, submodules."

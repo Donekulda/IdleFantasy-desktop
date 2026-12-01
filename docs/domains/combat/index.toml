@@ -1,0 +1,52 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "combat"
+title = "Combat"
+summary = "Combat simulation (Melee/Ranged/Magic), difficulty and gear comparison."
+layer = "sdk+client"
+parent = "../index.toml"
+
+[[documents]]
+path = "overview.md"
+title = "Domain overview"
+summary = "Combat simulation (Melee/Ranged/Magic), difficulty and gear comparison."
+status = "planned"
+
+[[documents]]
+path = "rules.md"
+title = "Rules and formulas"
+summary = "Game rules, formulas and data of the domain (source of truth for the SDK)."
+status = "planned"
+
+[[documents]]
+path = "client.md"
+title = "Client presentation"
+summary = "Screens, Bevy plugins and SDK events the client displays."
+status = "planned"
+
+[[documents]]
+path = "damage-model.md"
+title = "Damage model"
+summary = "Damage types, defense and hit calculation."
+status = "planned"
+
+[[folders]]
+path = "dungeons"
+index = "dungeons/index.toml"
+title = "Dungeons"
+
+[[folders]]
+path = "raids"
+index = "raids/index.toml"
+title = "Raid bosses and mercenaries"
+
+[[folders]]
+path = "tower"
+index = "tower/index.toml"
+title = "Infinite Tower"
+
+[[folders]]
+path = "expeditions"
+index = "expeditions/index.toml"
+title = "Expeditions"

@@ -1,0 +1,6 @@
+[submodule "sdk"]
+	path = sdk
+	url = https://github.com/Donekulda/IdleFantasy-sdk
+[submodule "inspiration/android"]
+	path = inspiration/android
+	url = https://github.com/Donekulda/IdleFantasy-android

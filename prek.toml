@@ -1,0 +1,102 @@
+# Git hooks run by prek (https://prek.j178.dev). Setup: `prek install --prepare-hooks`.
+#
+# Workspace notes:
+# - Submodules (sdk/, inspiration/android/) are not part of this workspace; prek skips them
+#   during discovery and Git does not pass their files here. The SDK has its own sdk/prek.toml.
+# - Hidden directories are never discovered as projects, so vendored skills are excluded below
+#   instead: they are third-party files pinned by hash in skills-lock.json and must stay byte-for-byte
+#   identical to upstream. Update them with the skills CLI, not by hand.
+# - Markdown is excluded too: docs are written for people, so whitespace and formatting fixers
+#   only add noise (and break intentional trailing-space line breaks).
+
+minimum_prek_version = "0.5.0"
+default_install_hook_types = ["pre-commit", "pre-push"]
+exclude = { glob = [".agents/skills/**", ".agents/licenses/**", "**/*.md"] }
+
+[[repos]]
+repo = "builtin"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+args = ["--markdown-linebreak-ext=md"]
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+args = ["--fix=lf"]
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+
+[[repos.hooks]]
+id = "check-case-conflict"
+
+[[repos.hooks]]
+id = "check-illegal-windows-names"
+
+[[repos.hooks]]
+id = "check-added-large-files"
+args = ["--maxkb=1024"]
+
+[[repos.hooks]]
+id = "check-toml"
+
+[[repos.hooks]]
+id = "check-yaml"
+
+[[repos.hooks]]
+id = "check-json"
+
+[[repos.hooks]]
+id = "check-symlinks"
+
+[[repos.hooks]]
+id = "destroyed-symlinks"
+
+[[repos.hooks]]
+id = "detect-private-key"
+
+[[repos.hooks]]
+id = "check-executables-have-shebangs"
+
+[[repos.hooks]]
+id = "check-shebang-scripts-are-executable"
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "check-skills"
+name = "skills match skills-lock.json, licenses and symlinks"
+language = "system"
+entry = "python3 scripts/check-skills.py"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "cargo-fmt"
+name = "cargo fmt"
+language = "system"
+entry = "cargo fmt --all"
+files = "\\.rs$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "cargo-clippy"
+name = "cargo clippy"
+language = "system"
+entry = "cargo clippy --all-targets -- -D warnings"
+files = "(\\.rs|Cargo\\.(toml|lock))$"
+pass_filenames = false
+stages = ["pre-push"]
+
+[[repos]]
+repo = "meta"
+
+[[repos.hooks]]
+id = "check-hooks-apply"
+
+[[repos.hooks]]
+id = "check-useless-excludes"

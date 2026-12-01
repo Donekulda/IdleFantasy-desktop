@@ -1,0 +1,26 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "prestige"
+title = "Prestige"
+summary = "Reset at level 99 for points, prestige trees and race-based bonuses."
+layer = "sdk+client"
+parent = "../index.toml"
+
+[[documents]]
+path = "overview.md"
+title = "Domain overview"
+summary = "Reset at level 99 for points, prestige trees and race-based bonuses."
+status = "planned"
+
+[[documents]]
+path = "rules.md"
+title = "Rules and formulas"
+summary = "Game rules, formulas and data of the domain (source of truth for the SDK)."
+status = "planned"
+
+[[documents]]
+path = "client.md"
+title = "Client presentation"
+summary = "Screens, Bevy plugins and SDK events the client displays."
+status = "planned"

@@ -1,0 +1,26 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "decisions"
+title = "Decisions (ADR)"
+summary = "Architecture decision records."
+layer = "sdk+client"
+parent = "../index.toml"
+
+[[documents]]
+path = "0001-sdk-as-submodule.md"
+title = "ADR 0001: SDK as a git submodule"
+summary = "Why game logic lives in a separate, engine-independent repository."
+status = "draft"
+
+[[documents]]
+path = "0002-bevy-engine.md"
+title = "ADR 0002: Bevy as the engine"
+summary = "Choice of Bevy and the bevy_game_template layout."
+status = "planned"
+
+[[documents]]
+path = "0003-uniffi-bindings.md"
+title = "ADR 0003: UniFFI for Android bindings"
+summary = "How the Rust SDK is exposed to the original Kotlin Android app."
+status = "draft"

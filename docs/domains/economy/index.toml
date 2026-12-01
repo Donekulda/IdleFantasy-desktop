@@ -1,0 +1,46 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "economy"
+title = "Economy"
+summary = "Prices, trade routes, tickets and food."
+layer = "sdk+client"
+parent = "../index.toml"
+
+[[documents]]
+path = "overview.md"
+title = "Domain overview"
+summary = "Prices, trade routes, tickets and food."
+status = "planned"
+
+[[documents]]
+path = "rules.md"
+title = "Rules and formulas"
+summary = "Game rules, formulas and data of the domain (source of truth for the SDK)."
+status = "planned"
+
+[[documents]]
+path = "client.md"
+title = "Client presentation"
+summary = "Screens, Bevy plugins and SDK events the client displays."
+status = "planned"
+
+[[folders]]
+path = "shop"
+index = "shop/index.toml"
+title = "Shop"
+
+[[folders]]
+path = "mercantile"
+index = "mercantile/index.toml"
+title = "Mercantile"
+
+[[folders]]
+path = "inn"
+index = "inn/index.toml"
+title = "Inn"
+
+[[folders]]
+path = "carnival"
+index = "carnival/index.toml"
+title = "Carnival"

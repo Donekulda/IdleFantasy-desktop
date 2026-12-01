@@ -1,0 +1,39 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "docs"
+title = "Idle Fantasy Desktop documentation"
+summary = "Root of the development documentation; start with CONCEPT.md."
+layer = "meta"
+# root folder: no parent
+
+[[documents]]
+path = "CONCEPT.md"
+title = "Documentation concept"
+summary = "Purpose, folder structure and the index.toml format."
+status = "stable"
+
+[[folders]]
+path = "architecture"
+index = "architecture/index.toml"
+title = "Architecture"
+
+[[folders]]
+path = "sdk"
+index = "sdk/index.toml"
+title = "SDK design"
+
+[[folders]]
+path = "domains"
+index = "domains/index.toml"
+title = "Game domains"
+
+[[folders]]
+path = "client"
+index = "client/index.toml"
+title = "Desktop client"
+
+[[folders]]
+path = "process"
+index = "process/index.toml"
+title = "Development process"

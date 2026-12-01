@@ -1,0 +1,31 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "architecture"
+title = "Architecture"
+summary = "SDK / desktop client split, game loop and decisions."
+layer = "sdk+client"
+parent = "../index.toml"
+
+[[documents]]
+path = "overview.md"
+title = "Architecture overview"
+summary = "SDK and client layers and the rule \"no game rules in src/\"."
+status = "draft"
+
+[[documents]]
+path = "sdk-client-boundary.md"
+title = "SDK / client boundary"
+summary = "API, events and state ownership between the layers."
+status = "draft"
+
+[[documents]]
+path = "game-loop.md"
+title = "Game loop"
+summary = "Flow: Bevy Update -> engine.advance() -> events -> UI; why it is wall-clock driven, not tick(dt)."
+status = "draft"
+
+[[folders]]
+path = "decisions"
+index = "decisions/index.toml"
+title = "Decisions (ADR)"

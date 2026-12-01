@@ -1,0 +1,32 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "process"
+title = "Development process"
+summary = "Build, CI, releases and documentation workflow."
+layer = "meta"
+parent = "../index.toml"
+
+[[documents]]
+path = "build.md"
+title = "Build and run"
+summary = "Cargo profiles, the dev feature, submodules."
+status = "planned"
+
+[[documents]]
+path = "ci-release.md"
+title = "CI and releases"
+summary = "ci.yml and release.yaml workflows, vX.Y.Z tags."
+status = "planned"
+
+[[documents]]
+path = "docs-conventions.md"
+title = "Documentation conventions"
+summary = "How to add a document or folder and its index.toml entry."
+status = "planned"
+
+[[documents]]
+path = "testing.md"
+title = "Testing"
+summary = "SDK tests and headless tests of Bevy systems."
+status = "planned"

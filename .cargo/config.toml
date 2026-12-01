@@ -1,0 +1,3 @@
+# Place for project-wide cargo settings (linker, rustflags, aliases).
+[alias]
+dev = "run --features dev"

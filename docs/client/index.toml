@@ -1,0 +1,38 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "client"
+title = "Desktop client"
+summary = "Bevy application: window, UI, input, audio, game states."
+layer = "client"
+parent = "../index.toml"
+
+[[documents]]
+path = "states.md"
+title = "Game states"
+summary = "GameState: Loading -> Menu -> Playing."
+status = "planned"
+
+[[documents]]
+path = "ui.md"
+title = "UI and screens"
+summary = "UI conventions, screens and navigation."
+status = "planned"
+
+[[documents]]
+path = "audio.md"
+title = "Audio"
+summary = "bevy_kira_audio, channels and music."
+status = "planned"
+
+[[documents]]
+path = "assets.md"
+title = "Assets"
+summary = "Loading via bevy_asset_loader, layout of assets/."
+status = "planned"
+
+[[documents]]
+path = "input.md"
+title = "Input"
+summary = "Keyboard, mouse and controls."
+status = "planned"

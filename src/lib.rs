@@ -1,0 +1,42 @@
+#![allow(clippy::type_complexity)]
+
+mod gameplay;
+mod loading;
+mod menu;
+
+use crate::gameplay::GameplayPlugin;
+use crate::loading::LoadingPlugin;
+use crate::menu::MenuPlugin;
+
+use bevy::app::App;
+#[cfg(debug_assertions)]
+use bevy::diagnostic::{FrameTimeDiagnosticsPlugin, LogDiagnosticsPlugin};
+use bevy::prelude::*;
+
+#[derive(States, Default, Clone, Eq, PartialEq, Debug, Hash)]
+enum GameState {
+    // Assets are loaded by the LoadingPlugin
+    #[default]
+    Loading,
+    // The main menu waits for player interaction
+    Menu,
+    // The idle game itself runs, driven by the SDK
+    Playing,
+}
+
+pub struct GamePlugin;
+
+impl Plugin for GamePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_state::<GameState>()
+            .add_plugins((LoadingPlugin, MenuPlugin, GameplayPlugin));
+
+        #[cfg(debug_assertions)]
+        {
+            app.add_plugins((
+                FrameTimeDiagnosticsPlugin::default(),
+                LogDiagnosticsPlugin::default(),
+            ));
+        }
+    }
+}

@@ -1,0 +1,62 @@
+# Folder index. Format and rules: see CONCEPT.md (docs/ root).
+
+[folder]
+name = "sdk"
+title = "SDK design"
+summary = "Overall design of the Rust SDK that owns all game logic and is shared by the Bevy desktop client and the Android app."
+layer = "sdk"
+parent = "../index.toml"
+
+[[documents]]
+path = "overview.md"
+title = "SDK overview"
+summary = "Goals, findings from the Android analysis, overall shape and document map."
+status = "draft"
+
+[[documents]]
+path = "crate-layout.md"
+title = "Crate layout"
+summary = "Workspace crates, module map and the Android-to-Rust mapping."
+status = "draft"
+
+[[documents]]
+path = "state-model.md"
+title = "State model"
+summary = "GameState decomposition, typed IDs, what leaves PlayerFlags, invariants."
+status = "draft"
+
+[[documents]]
+path = "engine-api.md"
+title = "Engine API"
+summary = "Engine, commands, events, views, ports, determinism and errors."
+status = "draft"
+
+[[documents]]
+path = "sessions-and-time.md"
+title = "Sessions and time"
+summary = "Pre-simulated sessions, advance(now) instead of tick(dt), offline catch-up, resets, clock trust."
+status = "draft"
+
+[[documents]]
+path = "content-and-text.md"
+title = "Content and text"
+summary = "Game data loading and validation, text references and localization tables."
+status = "draft"
+
+[[documents]]
+path = "persistence.md"
+title = "Persistence"
+summary = "Versioned snapshots, migrations, save slots and Android save import."
+status = "draft"
+
+[[documents]]
+path = "bindings.md"
+title = "Bindings"
+summary = "Bevy integration and UniFFI Kotlin bindings, FFI rules, Android adoption path."
+status = "draft"
+
+[[documents]]
+path = "roadmap.md"
+title = "Roadmap and testing"
+summary = "Phases, parity testing against the Android app, risks and open questions."
+status = "draft"

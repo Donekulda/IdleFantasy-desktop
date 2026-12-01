@@ -1,0 +1,63 @@
+# Roadmap and testing
+
+Order of work, how parity with the Android app is verified, and what is still undecided.
+
+> Status: draft. Phases are ordered by dependency, not dated.
+
+## Phases
+
+| # | Phase | Delivers | Exit criterion |
+|---|---|---|---|
+| 0 | **Workspace and content** | `sdk/` workspace, facade `lib.rs`, `if-content` with all JSON types, `Content::validate()`, embedded content | All Android `assets/data` files load and validate in CI; desktop `Cargo.toml` can enable `sdk` |
+| 1 | **Pure rules** | `XpTable`, levels, prestige points, `TowerScaling`, tool efficiency, heirloom stats, modifiers skeleton | Exact numeric parity with Android unit tests (`XpTableTest`, `PrestigePointsTest`, `HeirloomStatsTest`) |
+| 2 | **Simulators** | Gathering, thieving, crafting, skilling dungeon, mercantile, carnival, combat (dungeon, boss, raid), pet battle | Statistical parity (below) and ported simulator tests green |
+| 3 | **Engine vertical slice** | `Engine`, `Clock`, `GameState` core (skills, inventory, equipment), `StartSession` / `advance` / `Collect` for mining and one dungeon, events, views, snapshot v1 | Desktop client starts a mining session, `advance` completes it, collect levels the skill, state survives a restart |
+| 4 | **Breadth** | Queue, workers, mercenaries, quests (daily, weekly, long-term, guild, story, hidden achievements), guilds, economy, town and housing, church and slayer, pets and arena, farming, seasonal, Elder Isle | Per-domain checklists in `docs/domains/*/rules.md` marked `stable` |
+| 5 | **Persistence and import** | Save migrations, slots, `import_android_export`, ironman signature | Real Android exports import without warnings; round-trip tests |
+| 6 | **Bindings and Android pilot** | `if-ffi`, Kotlin sample, simulators swapped inside the Android app (adoption steps 1-2) | Android build passes its own tests with SDK-backed simulators |
+
+Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
+SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.
+
+## Testing strategy
+
+1. **Exact parity for deterministic math.** XP table, scaling, point formulas, cost/price rules: ported Kotlin tests
+   plus table fixtures extracted from Android (known anchors such as level 99 = 13,034,431 XP).
+2. **Statistical parity for stochastic simulators.** Kotlin `Random` and Rust RNGs differ, so seeds cannot be
+   shared. For each simulator, run N seeds on a fixed set of inputs and compare distributions (mean/percentiles of
+   XP, items, kills, deaths) against the Kotlin implementation within tolerance; commit the Kotlin-generated
+   reference tables as fixtures. Deterministic sub-steps (accumulators, hit tables, max hit, food selection) are
+   additionally unit-tested against hand-computed values.
+3. **Property tests** (`proptest`): inventory never negative, level = f(xp), settlement conserves loot, `advance` is
+   idempotent and monotone, snapshot round-trips, a session's frames are non-decreasing in XP.
+4. **Scenario tests with a fake clock.** Offline for 10 h with a 3-deep queue; timezone change before a daily reset;
+   clock moved backwards; DST jump; ironman clock-trust cases from `SessionClockTrustTest`.
+5. **Golden saves.** Android export fixtures (see [persistence](persistence.md)); every save-format migration has a
+   before/after file.
+6. **Content validation in CI** and a content/state fuzz target for the importer.
+7. **Engine-free by design**: no test needs Bevy; the desktop client's tests only check the glue.
+
+## Risks
+
+- **Combat parity** is the largest and subtlest port; `CombatSimulator` alone has tick-level behaviour (double hit,
+  second chance, food order, ammo tiers, rune chains, enemy carry-over between frames). Budget for iterations and
+  keep the Kotlin simulator tests as the specification.
+- **Hidden rules in UI code.** Gating, previews and "estimated XP" logic in ViewModels will only be found by
+  reading each screen's ViewModel; each domain port starts with an audit of its ViewModel
+  (`HomeViewModel`, `SkillsViewModel`, `CombatViewModel`, `CraftingViewModel`, `ShopViewModel`, `InventoryViewModel`,
+  `TowerViewModel`, `CarnivalViewModel`, ...).
+- **Moving target.** The Android app is actively developed (issue-numbered fixes in comments). Mitigation: pin a
+  reference commit of the `inspiration/android` submodule per phase and record deltas in each domain's `rules.md`.
+- **Save size** with frames; see [sessions and time](sessions-and-time.md) for the seed-based fallback.
+
+## Open questions
+
+1. **Text format**: Fluent vs TOML + custom plurals; who owns translation workflow after the move.
+2. **Sprites and shared art**: stay Android-owned, move to a shared assets repo, or be duplicated per client.
+3. **IDs**: `Arc<str>` newtypes vs interned `u32` with a string table (speed vs simplicity; matters only for combat loops).
+4. **Binary snapshot format** (`postcard` vs `bincode` vs JSON-only) and compression.
+5. **Elder Isle and seasonal events** as built-in modules or content-driven plugins, given how much they reuse core rules.
+6. **Who owns the content JSON** during the transition (copy + CI diff vs a shared submodule).
+7. **Release cadence**: SDK semver, tagging and how the desktop and Android repos pin versions.
+8. **License**: Android, SDK and this repo are all GPL-3.0, so porting code is allowed; keep attribution of derived
+   logic in the SDK `README` and per-file headers where code is translated closely.

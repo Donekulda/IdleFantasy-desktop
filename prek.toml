@@ -63,6 +63,8 @@ id = "check-executables-have-shebangs"
 
 [[repos.hooks]]
 id = "check-shebang-scripts-are-executable"
+# Rust inner attributes (`#![...]`) look like a shebang.
+exclude = "\\.rs$"
 
 [[repos]]
 repo = "local"

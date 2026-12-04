@@ -1,0 +1,60 @@
+[folder]
+name    = "todo"
+title   = "SDK ToDo per phase"
+summary = "Detailed, test-gated ToDo list for each SDK phase."
+layer   = "sdk"
+parent  = "../index.toml"
+
+[[documents]]
+path    = "phase-0-workspace.md"
+title   = "Phase 0 - Workspace and test harness"
+summary = "An empty but green SDK that every later phase can add tests to."
+status  = "draft"
+
+[[documents]]
+path    = "phase-1-content.md"
+title   = "Phase 1 - Content model and validation"
+summary = "All game data loads and is cross-checked; no game rules yet."
+status  = "draft"
+
+[[documents]]
+path    = "phase-2-pure-rules.md"
+title   = "Phase 2 - Pure rules (exact parity)"
+summary = "Deterministic formulas with exact numeric parity; the easiest and most testable ports first."
+status  = "draft"
+
+[[documents]]
+path    = "phase-3-core-state.md"
+title   = "Phase 3 - Core ports and state primitives"
+summary = "The building blocks shared by the simulators and the engine."
+status  = "draft"
+
+[[documents]]
+path    = "phase-4-simulators.md"
+title   = "Phase 4 - Simulators (statistical parity)"
+summary = "The stochastic core, one simulator at a time, each testable on its own. Easiest first."
+status  = "draft"
+
+[[documents]]
+path    = "phase-5-engine-slice.md"
+title   = "Phase 5 - Engine vertical slice"
+summary = "The first playable loop (mining), driven by the desktop client."
+status  = "draft"
+
+[[documents]]
+path    = "phase-6-breadth.md"
+title   = "Phase 6 - Breadth, one domain at a time"
+summary = "The rest of the game. Each domain starts with an audit of its Android ViewModel (hidden rules) and a proposal."
+status  = "draft"
+
+[[documents]]
+path    = "phase-7-persistence-import.md"
+title   = "Phase 7 - Persistence and Android import"
+summary = "Players can move a character from the Android app."
+status  = "draft"
+
+[[documents]]
+path    = "phase-8-bindings-pilot.md"
+title   = "Phase 8 - Bindings and Android pilot"
+summary = "The Android app runs on SDK simulators."
+status  = "draft"

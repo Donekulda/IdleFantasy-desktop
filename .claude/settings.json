@@ -54,6 +54,9 @@
       }
     ]
   },
+  "extraKnownMarketplaces": {
+    "atlas": { "source": { "source": "github", "repo": "bloodfeast/atlas" } }
+  },
   "enabledPlugins": {
     "atlas@atlas": true
   }

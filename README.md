@@ -182,6 +182,13 @@ License texts (and NOTICE files for Apache-2.0) are in [`.agents/licenses/`](.ag
 When adding a skill from a new source, save its license as `.agents/licenses/<owner>_<repo>.txt`
 and add a row to the table; the `check-skills` hook catches a missing license or symlink.
 
+Claude Code plugins enabled for the project in [`.claude/settings.json`](.claude/settings.json) are not vendored;
+Claude Code downloads them from their source, under the source's license:
+
+| Source | Plugin | License |
+|---|---|---|
+| [bloodfeast/atlas](https://github.com/bloodfeast/atlas) | atlas (local index and memory store, MCP server and hooks) | [Apache-2.0](https://github.com/bloodfeast/atlas/blob/main/LICENSE) |
+
 <a id="en-ci"></a>
 
 ### CI and releases
@@ -207,8 +214,8 @@ and navigate top-down through the `index.toml` files. SDK-specific docs are in [
 
 ### License
 
-GPL-3.0, see [LICENSE](LICENSE). Vendored agent skills have their own licenses,
-see [Agentic development](#en-agents) and [`.agents/licenses/`](.agents/licenses).
+GPL-3.0, see [LICENSE](LICENSE). Vendored agent skills and the atlas Claude Code plugin (Apache-2.0) have their
+own licenses, see [Agentic development](#en-agents) and [`.agents/licenses/`](.agents/licenses).
 
 <p align="right"><a href="#top">↑ Back to top</a></p>
 
@@ -375,6 +382,10 @@ Přehled zdrojů a licencí je v [tabulce v anglické části](#en-agents).
 Při přidání skillu ze nového zdroje ulož jeho licenci jako `.agents/licenses/<owner>_<repo>.txt`
 a doplň řádek do tabulky; hook `check-skills` chybějící licenci nebo symlink odhalí.
 
+Pluginy Claude Code zapnuté pro projekt v [`.claude/settings.json`](.claude/settings.json) vendorované nejsou;
+Claude Code je stahuje z jejich zdroje a platí licence zdroje – atlas
+([bloodfeast/atlas](https://github.com/bloodfeast/atlas), Apache-2.0), viz [tabulka v anglické části](#en-agents).
+
 <a id="cs-ci"></a>
 
 ### CI a vydání
@@ -400,7 +411,7 @@ a pokračuj shora dolů přes soubory `index.toml`. Dokumentace SDK je v [`sdk/d
 
 ### Licence
 
-GPL-3.0, viz [LICENSE](LICENSE). Vendorované agentní skilly mají vlastní licence,
-viz [Agentní vývoj](#cs-agenti) a [`.agents/licenses/`](.agents/licenses).
+GPL-3.0, viz [LICENSE](LICENSE). Vendorované agentní skilly a plugin Claude Code atlas (Apache-2.0) mají vlastní
+licence, viz [Agentní vývoj](#cs-agenti) a [`.agents/licenses/`](.agents/licenses).
 
 <p align="right"><a href="#top">↑ Zpět nahoru</a> · <a href="#english">English</a></p>

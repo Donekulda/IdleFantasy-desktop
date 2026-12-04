@@ -60,3 +60,14 @@ path = "roadmap.md"
 title = "Roadmap and testing"
 summary = "Phases, parity testing against the Android app, risks and open questions."
 status = "draft"
+
+[[documents]]
+path = "todo.md"
+title = "SDK ToDo"
+summary = "Phased, test-gated work list for building the SDK after the Android reference."
+status = "draft"
+
+[[folders]]
+path  = "todo"
+index = "todo/index.toml"
+title = "SDK ToDo per phase"

@@ -16,6 +16,17 @@ Order of work, how parity with the Android app is verified, and what is still un
 | 5 | **Persistence and import** | Save migrations, slots, `import_android_export`, ironman signature | Real Android exports import without warnings; round-trip tests |
 | 6 | **Bindings and Android pilot** | `if-ffi`, Kotlin sample, simulators swapped inside the Android app (adoption steps 1-2) | Android build passes its own tests with SDK-backed simulators |
 
+### Phase 0 status
+
+Done (branch `feat/phase-0-content-crate` in the `sdk` submodule): workspace with facade `sdk` and `if-content`
+(strict serde schema for the 98 content files, duplicate-rejecting `KeyMap` tables, public `ContentSource` port with
+embedded and `fs`-gated directory sources, `Content::validate()` returning errors and warnings), SDK-owned
+`sdk/content/` imported from Android `acb5e303`, and the `sdk` dependency enabled in the desktop `Cargo.toml`.
+The content design (no order in content, layers and mods, requirement expressions, traits, Fluent text) is
+decided in [SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-model-layers-and-text.md).
+Still to do: content layers with `layer.json` manifests and `content_version`; the `Requirement` and traits
+frameworks; a CI workflow running tests and validation.
+
 Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
 SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.
 

@@ -34,6 +34,5 @@ bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui"] }
 bevy_kira_audio = { version = "0.27" }
 bevy_asset_loader = { version = "0.28.0" }
 
-# Game logic lives in the SDK. It is a git submodule (`sdk/`) that currently has
-# no library target; enable this once it exposes one (`src/lib.rs`).
-# sdk = { path = "sdk" }
+# Game logic lives in the SDK, a git submodule (`sdk/`) whose root package is a thin facade library.
+sdk = { path = "sdk" }

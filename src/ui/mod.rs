@@ -1,7 +1,8 @@
 //! The desktop UI (docs/client/ui.md): the window shell (top bar, navigation rail, activity dock, status
 //! bar) and the screens in the content area.
 //!
-//! The data is mocked (`mock.rs`) until the SDK exposes its views. Every region is rebuilt from the data
+//! The data is mocked (`mock.rs`) until the SDK exposes its views; gathering activities and their locks
+//! already come from the SDK content (`crate::content`). Every region is rebuilt from the data
 //! and the presentation state when they change; only the dock countdown updates every frame.
 //!
 // TODO(l10n): labels are plain English strings; move them to the localization tables once they exist.
@@ -18,6 +19,7 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use crate::GameState;
+use crate::content::GameContent;
 use mock::MockGame;
 use theme::Theme;
 
@@ -176,6 +178,7 @@ pub struct ShopUi {
 pub struct UiCtx<'w> {
     pub theme: Res<'w, Theme>,
     pub game: Res<'w, MockGame>,
+    pub content: Res<'w, GameContent>,
     pub time: Res<'w, Time>,
     pub screen: Res<'w, State<Screen>>,
     pub rail: Res<'w, RailCollapsed>,

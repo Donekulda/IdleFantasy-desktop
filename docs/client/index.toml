@@ -20,6 +20,12 @@ summary = "UI conventions, screens and navigation."
 status = "planned"
 
 [[documents]]
+path = "content.md"
+title = "Content and mods"
+summary = "Loading SDK content with mod layers (mods/load_order.txt) and how the UI uses it."
+status = "draft"
+
+[[documents]]
 path = "audio.md"
 title = "Audio"
 summary = "bevy_kira_audio, channels and music."

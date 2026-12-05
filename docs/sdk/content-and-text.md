@@ -17,14 +17,17 @@ spawns, a recipe's items, a quest's reward) are checked only by a few unit tests
 
 ### SDK design
 
-- **One source of truth.** The JSON moves to `sdk/content/` with the same file layout and keys. It is *copied* from
-  `inspiration/android/app/src/main/assets/data` at first and then owned by the SDK; Android consumes it through
-  the bindings once it migrates ([roadmap](roadmap.md)). Until then a sync script plus a CI diff check keeps the
-  two in step.
+> Decided in [SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-model-layers-and-text.md); this section
+> summarises it.
+
+- **One source of truth.** The JSON was imported into `sdk/content/` from Android `acb5e303` and is owned by the
+  SDK: no further imports, and the format is restructured one domain at a time. Android consumes it through the
+  bindings once it migrates ([roadmap](roadmap.md)).
 - **Typed, not dynamic.** `if-content` defines `serde` structs per file (`OreData`, `EnemyData`, `DungeonData`,
-  `RecipeData`, ...) mirroring `data/json/*.kt`, collected in `Content` (`BTreeMap<Id, Data>` per table).
-  Unknown keys are ignored (forward compatible); *missing required* keys are errors, unlike Android's
-  `coerceInputValues` silently defaulting.
+  `RecipeData`, ...) mirroring `data/json/*.kt`, collected in `Content` (a sorted `KeyMap` per table; order
+  in content carries no meaning, display order belongs to each client). Unknown keys are ignored (forward
+  compatible); missing required keys are errors (as on Android), and unlike Android's `coerceInputValues` so are
+  `null` in required fields; a duplicate key inside one file is an error instead of last-wins.
 - **Validation pass at load.** `Content::validate()` resolves every reference once: spawns → enemies, recipe
   inputs/outputs → items, quest targets → enemies/items/skills, prestige nodes, town building tiers, trade routes,
   seasonal events, pets. A failure names file and key. It runs in CI over the shipped content and at startup in
@@ -36,6 +39,13 @@ spawns, a recipe's items, a quest's reward) are checked only by a few unit tests
   `flatMap { List(weight) }` in `simulateDungeon` becomes a cumulative-weight table).
 - **Content version.** `content_version` is part of the snapshot so a save can detect removed/renamed keys and
   run a content migration ([persistence](persistence.md)).
+- **Keys defined in code, not data.** Android has no item registry (names live in string resources) and
+  hardcodes `Skills.ALL`. `if-content` carries these as constants (`SKILLS`, `COMBAT_GUILDS`, `UNLISTED_ITEMS`);
+  an item that no table lists must be added to `UNLISTED_ITEMS` or `validate()` fails. These are transitional:
+  items, skills and guilds become data bound to code by `traits` as their domains are restructured.
+- **Layers and mods.** Content loads as the base plus mod layers in a client-controlled order; a later layer
+  replaces whole entries or removes them with `null`. Entries may state `requires` as a boolean expression tree.
+- **Text.** Content keeps no display text in the long run; game text moves to Fluent files owned by `if-text`.
 - **Not in the SDK:** sprites, audio, themes (`official_themes.json`, `CustomTheme`). They are presentation and
   stay with the client (`assets/` in this repo). The SDK refers to art only by the same keys the client uses to
   find it (`item_key`, `boss_key`), by convention, never by path.
@@ -76,5 +86,9 @@ pub enum Text { Key(TextKey), Parametrized { key: TextKey, args: Vec<TextArg> },
 - **Presentation helpers that look like logic but are formatting** (number abbreviation, durations, `toTitleCase`,
   `ColorContrast`) stay in the client; the SDK exposes raw numbers and timestamps.
 
-Open decisions: Fluent vs plain TOML + custom plural rules; whether translators keep using the existing translation
-site (it works on the XML files) or move to the new files; whether `TextKey` is a generated enum or a validated string.
+Decided ([SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-model-layers-and-text.md)): Fluent
+source files compiled into an embedded table; one message per object (`item-iron_ore` with `.desc`), glossary
+words as Fluent terms; translators use Weblate; Android translations are imported once when `if-text` is built
+(untranslated strings omitted, placeholders named `$arg1` until each domain renames them); mods ship text under
+the same layer rules; text problems are warnings, and CI rejects them for the base. Still open: whether `TextKey`
+is a generated enum or a validated string.

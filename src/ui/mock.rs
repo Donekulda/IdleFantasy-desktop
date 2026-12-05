@@ -1,7 +1,12 @@
 //! Hard-coded game data shaped like the future SDK view DTOs (`Engine::view()`), so the screens can be
-//! laid out before the SDK exists. Replace with the SDK views; nothing here is a game rule.
+//! laid out before the SDK exists. Replace with the SDK views; nothing here is a game rule. The gathering
+//! activities and their locks already come from the SDK content (`content_activities`).
 
 use bevy::prelude::*;
+use sdk::Content;
+use sdk::content::{Requirement, RequirementState, Table};
+
+use crate::content::GameContent;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tier {
@@ -47,6 +52,152 @@ pub struct ActivityView {
     pub name: &'static str,
     pub level_required: u32,
     pub xp_per_hour: u64,
+    /// The SDK gate of the content entry; mock activities fall back to `level_required` of their skill.
+    pub requires: Option<&'static Requirement>,
+}
+
+impl ActivityView {
+    /// Why the activity is locked for `skill`'s player (`None` when it is available).
+    pub fn locked(&self, game: &MockGame, skill: &SkillView) -> Option<String> {
+        match self.requires {
+            Some(requires) => {
+                let state = PlayerLevels(game);
+                (!requires.evaluate(&state)).then(|| {
+                    let mut missing = Vec::new();
+                    unmet(requires, &state, &mut missing);
+                    missing.join(", ")
+                })
+            }
+            None => (skill.level < self.level_required)
+                .then(|| format!("{} {}", skill.name, self.level_required)),
+        }
+    }
+}
+
+/// The player levels of the mock, as the SDK requirement evaluator sees them. Skills are matched by
+/// key (`mining`); skills the mock does not list count as level 1.
+pub struct PlayerLevels<'a>(pub &'a MockGame);
+
+impl RequirementState for PlayerLevels<'_> {
+    fn skill_level(&self, skill: &str) -> u32 {
+        self.0
+            .skills
+            .iter()
+            .find(|s| s.name.eq_ignore_ascii_case(skill))
+            .map_or(1, |s| s.level)
+    }
+    fn total_level(&self) -> u32 {
+        self.0.player.total_level
+    }
+    fn combat_level(&self) -> u32 {
+        self.0.player.combat_level
+    }
+    fn guild_level(&self, _guild: &str) -> u32 {
+        0
+    }
+    fn has_flag(&self, _flag: &str) -> bool {
+        false
+    }
+    fn has_entry(&self, _table: Table, _key: &str) -> bool {
+        false
+    }
+    fn badges(&self) -> u32 {
+        0
+    }
+}
+
+/// Player-facing names of the unmet leaves of a failed requirement (`Mining 85`, `Total level 500`).
+fn unmet(r: &Requirement, state: &PlayerLevels, out: &mut Vec<String>) {
+    if r.evaluate(state) {
+        return;
+    }
+    match r {
+        Requirement::And(list) => list.iter().for_each(|r| unmet(r, state, out)),
+        Requirement::SkillLevel { skill, level } => out.push(format!("{} {level}", title(skill))),
+        Requirement::TotalLevel(n) => out.push(format!("Total level {n}")),
+        Requirement::CombatLevel(n) => out.push(format!("Combat {n}")),
+        Requirement::GuildLevel { guild, level } => {
+            out.push(format!("{} guild {level}", title(guild)))
+        }
+        Requirement::Badges(n) => out.push(format!("{n} badges")),
+        Requirement::Flag(flag) => out.push(title(flag)),
+        Requirement::Entry { table, key } => out.push(format!("{} ({table})", title(key))),
+        _ => out.push("Requirements not met".to_owned()),
+    }
+}
+
+/// `rune_essence` → `Rune essence`. Stands in for the text tables (`if-text`) until they exist.
+fn title(key: &str) -> String {
+    let text = key.replace('_', " ");
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
+}
+
+/// Gathering activities of `skill` read from the SDK content, cheapest first (the SDK defines no order;
+/// the client sorts). `None` for skills whose tables the screen does not use yet. Times are taken as
+/// seconds per action until the session domain defines them.
+fn content_activities(content: &'static Content, skill: &str) -> Option<Vec<ActivityView>> {
+    fn view(
+        name: &'static str,
+        level_required: u32,
+        xp: u32,
+        secs: u32,
+        requires: &'static Requirement,
+    ) -> ActivityView {
+        ActivityView {
+            name,
+            level_required,
+            xp_per_hour: u64::from(xp) * 3_600 / u64::from(secs.max(1)),
+            requires: Some(requires),
+        }
+    }
+    let mut list: Vec<ActivityView> = match skill {
+        "Mining" => content
+            .ores
+            .values()
+            .map(|o| {
+                view(
+                    &o.display_name,
+                    o.level_required,
+                    o.xp_per_ore,
+                    o.time_per_ore,
+                    &o.requires,
+                )
+            })
+            .collect(),
+        "Woodcutting" => content
+            .trees
+            .values()
+            .map(|t| {
+                view(
+                    &t.display_name,
+                    t.level_required,
+                    t.xp_per_log,
+                    t.time_per_log,
+                    &t.requires,
+                )
+            })
+            .collect(),
+        "Fishing" => content
+            .fish
+            .values()
+            .map(|f| {
+                view(
+                    &f.display_name,
+                    f.level_required,
+                    f.xp_per_catch,
+                    f.time_per_catch,
+                    &f.requires,
+                )
+            })
+            .collect(),
+        _ => return None,
+    };
+    list.sort_by(|a, b| (a.level_required, a.name).cmp(&(b.level_required, b.name)));
+    Some(list)
 }
 
 #[derive(Clone, Debug)]
@@ -300,6 +451,7 @@ fn activity(name: &'static str, level_required: u32, xp_per_hour: u64) -> Activi
         name,
         level_required,
         xp_per_hour,
+        requires: None,
     }
 }
 
@@ -344,8 +496,25 @@ fn quest(
     }
 }
 
-impl Default for MockGame {
-    fn default() -> Self {
+impl FromWorld for MockGame {
+    /// The mock, with the activities of the skills the SDK content covers taken from it.
+    fn from_world(world: &mut World) -> Self {
+        let mut game = Self::mock();
+        if let Some(loaded) = world.get_resource::<GameContent>() {
+            for skill in &mut game.skills {
+                if let Some(list) = content_activities(loaded.content, skill.name) {
+                    skill.activities = list;
+                }
+            }
+            game.events.extend(loaded.notices.iter().cloned());
+        }
+        game
+    }
+}
+
+impl MockGame {
+    /// The hard-coded mock data, without SDK content.
+    pub fn mock() -> Self {
         use SkillCategory::*;
         let ores = vec![
             activity("Copper ore", 1, 4_000),

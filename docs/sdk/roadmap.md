@@ -27,6 +27,18 @@ decided in [SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-mod
 Still to do: content layers with `layer.json` manifests and `content_version`; the `Requirement` and traits
 frameworks; a CI workflow running tests and validation.
 
+### Phase 1 status
+
+Done (branch `feat/phase-1-pure-rules` in the `sdk` submodule), in the new `if-core` crate: the XP table and levels,
+prestige points and boosts, heirloom resolution, tool efficiency, the Mercantile ladder, tower floors and enemy
+scaling, and the modifier stack with gear, set and tool sources (decided in
+[SDK ADR 0003](../../sdk/docs/architecture/decisions/0003-equipment-modifiers-tags-and-sets.md)). The exit criterion is met:
+`crates/if-core/tests/android_parity.rs` ports every case of `XpTableTest`, `PrestigePointsTest` and `HeirloomStatsTest`
+(`slotForSkill` is replaced by content-derived `heirloom_for_skill`). The workspace split is kept
+([SDK ADR 0004](../../sdk/docs/architecture/decisions/0004-keep-the-workspace-split.md)); `combat_style` is now a closed enum.
+Still to do: a parity sweep of tower floors 1 to 300 against real Kotlin output; the prestige and other sources of the
+modifier stack (Phase 3); `if-ffi` (Phase 6).
+
 Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
 SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.
 

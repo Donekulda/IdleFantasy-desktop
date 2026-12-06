@@ -36,6 +36,18 @@ first desktop consumer (IdleFantasy-desktop#5, which adds `docs/client/content.m
 mods from `mods/load_order.txt`, and the skills screen lists the SDK gathering tables with their requirement locks.
 Phase 0 is complete when both are merged.
 
+### Phase 1 status
+
+Done (branch `feat/phase-1-pure-rules` in the `sdk` submodule), in the new `if-core` crate: the XP table and levels,
+prestige points and boosts, heirloom resolution, tool efficiency, the Mercantile ladder, tower floors and enemy
+scaling, and the modifier stack with gear, set and tool sources (decided in
+[SDK ADR 0003](../../sdk/docs/architecture/decisions/0003-equipment-modifiers-tags-and-sets.md)). The exit criterion is met:
+`crates/if-core/tests/android_parity.rs` ports every case of `XpTableTest`, `PrestigePointsTest` and `HeirloomStatsTest`
+(`slotForSkill` is replaced by content-derived `heirloom_for_skill`). The workspace split is kept
+([SDK ADR 0004](../../sdk/docs/architecture/decisions/0004-keep-the-workspace-split.md)); `combat_style` is now a closed enum.
+Still to do: a parity sweep of tower floors 1 to 300 against real Kotlin output; the prestige and other sources of the
+modifier stack (Phase 3); `if-ffi` (Phase 6).
+
 Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
 SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.
 

@@ -18,14 +18,26 @@ Order of work, how parity with the Android app is verified, and what is still un
 
 ### Phase 0 status
 
-Done (branch `feat/phase-0-content-crate` in the `sdk` submodule): workspace with facade `sdk` and `if-content`
-(strict serde schema for the 98 content files, duplicate-rejecting `KeyMap` tables, public `ContentSource` port with
-embedded and `fs`-gated directory sources, `Content::validate()` returning errors and warnings), SDK-owned
-`sdk/content/` imported from Android `acb5e303`, and the `sdk` dependency enabled in the desktop `Cargo.toml`.
-The content design (no order in content, layers and mods, requirement expressions, traits, Fluent text) is
-decided in [SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-model-layers-and-text.md).
-Still to do: content layers with `layer.json` manifests and `content_version`; the `Requirement` and traits
-frameworks; a CI workflow running tests and validation.
+Done (merged as IdleFantasy-sdk#1): workspace with facade `sdk` and `if-content` (strict serde schema for the 98
+content files, duplicate-rejecting `KeyMap` tables, public `ContentSource` port with embedded and `fs`-gated
+directory sources, `Content::validate()` returning errors and warnings), SDK-owned `sdk/content/` imported from
+Android `acb5e303`, and the `sdk` dependency enabled in the desktop `Cargo.toml`. The content design (no order in
+content, layers and mods, requirement expressions, traits, Fluent text) is decided in
+[SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-model-layers-and-text.md).
+
+In review (SDK pull requests):
+
+- IdleFantasy-sdk#2: content layers (base first, mods after, later wins; `null` removes an entry), `layer.json`
+  manifests with ignore patterns and the base `content_version`, per-entry provenance naming the layer.
+- IdleFantasy-sdk#3 (stacked on #2): the `Requirement` expression tree with legacy gate fields converted at
+  load, `evaluate`/`explain` over a `RequirementState` trait, reference and cycle validation, and the traits
+  framework.
+- IdleFantasy-sdk#4: CI running fmt, clippy, tests (base content must validate clean) and a no-default-features
+  build.
+
+First desktop consumer (IdleFantasy-desktop#4, which adds `docs/client/content.md`): the client loads the
+base plus mods from `mods/load_order.txt`, the skills screen lists the SDK gathering tables and shows their
+requirement locks. Phase 0 is complete when these are merged.
 
 Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
 SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.
@@ -63,12 +75,14 @@ SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (men
 
 ## Open questions
 
-1. **Text format**: Fluent vs TOML + custom plurals; who owns translation workflow after the move.
+1. ~~**Text format**~~: decided in SDK ADR 0002: Fluent (`.ftl`) compiled into an embedded table, translators on
+   Weblate, Android translations imported once.
 2. **Sprites and shared art**: stay Android-owned, move to a shared assets repo, or be duplicated per client.
 3. **IDs**: `Arc<str>` newtypes vs interned `u32` with a string table (speed vs simplicity; matters only for combat loops).
 4. **Binary snapshot format** (`postcard` vs `bincode` vs JSON-only) and compression.
 5. **Elder Isle and seasonal events** as built-in modules or content-driven plugins, given how much they reuse core rules.
-6. **Who owns the content JSON** during the transition (copy + CI diff vs a shared submodule).
+6. ~~**Who owns the content JSON**~~: decided in SDK ADR 0002: the SDK owns `content/`; Android data is no longer
+   imported, and parity tests use fixtures frozen at `acb5e303`.
 7. **Release cadence**: SDK semver, tagging and how the desktop and Android repos pin versions.
 8. **License**: Android, SDK and this repo are all GPL-3.0, so porting code is allowed; keep attribution of derived
    logic in the SDK `README` and per-file headers where code is translated closely.

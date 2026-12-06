@@ -7,12 +7,13 @@ Ask the user to run a blocked command themselves; do not work around this hook.
 
 import json
 import re
+import shlex
+import subprocess
 import sys
 
 # (regex, reason). Matched against the whole command, so chained commands are covered too.
 BLOCKED = [
     # Git: anything that publishes, discards work or rewrites history.
-    (r"\bgit\b[^;&|\n]*\bpush\b", "pushing is done by the user"),
     (r"\bgit\b[^;&|\n]*\breset\b[^;&|\n]*--hard\b", "discards uncommitted work"),
     (r"\bgit\b[^;&|\n]*\bclean\b[^;&|\n]*\s-[a-zA-Z]*f", "deletes untracked files"),
     (r"\bgit\b[^;&|\n]*\bbranch\b[^;&|\n]*(\s-[a-zA-Z]*D\b|--delete\b[^;&|\n]*--force\b)", "force-deletes a branch"),
@@ -46,12 +47,66 @@ BLOCKED = [
 ]
 
 
+PROTECTED_BRANCHES = {"main", "master"}
+PUSH_RE = re.compile(r"\bgit\b[^;&|\n]*\bpush\b")
+FORBIDDEN_PUSH_FLAGS = {"-f", "--force", "--force-with-lease", "--delete", "-d", "--mirror", "--all", "--prune"}
+
+
+def current_branch():
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def push_violation(command):
+    """Return a reason if a `git push` in the command could touch a protected branch, else None."""
+    for segment in re.split(r"[;&|\n]+", command):
+        if not PUSH_RE.search(segment):
+            continue
+        try:
+            tokens = shlex.split(segment)
+        except ValueError:
+            return "is a push command that could not be parsed"
+        if "push" not in tokens:
+            continue
+        args = tokens[tokens.index("push") + 1:]
+        flags = [a for a in args if a.startswith("-")]
+        refs = [a for a in args if not a.startswith("-")][1:]  # first positional is the remote
+        if any(f in FORBIDDEN_PUSH_FLAGS or f.startswith("--force-with-lease=") for f in flags):
+            return "is a force, delete, mirror or all-branch push, which the user does"
+        for ref in refs:
+            dst = ref.lstrip("+").split(":")[-1]
+            if dst.startswith("refs/heads/"):
+                dst = dst[len("refs/heads/"):]
+            if dst in PROTECTED_BRANCHES:
+                return "pushes to a protected branch (main/master)"
+            if ref in ("HEAD", "@") and current_branch() in PROTECTED_BRANCHES:
+                return "pushes HEAD while on a protected branch"
+        if not refs and current_branch() in PROTECTED_BRANCHES:
+            return "pushes while on a protected branch"
+    return None
+
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
         command = payload.get("tool_input", {}).get("command", "") or ""
     except (json.JSONDecodeError, AttributeError) as error:
         print(f"BLOCKED: guard-bash could not parse the hook payload ({error}).", file=sys.stderr)
+        return 2
+
+    reason = push_violation(command)
+    if reason:
+        print(
+            f"BLOCKED by .claude/hooks/guard-bash.py: this command {reason}.\n"
+            f"Command: {command}\n"
+            "Push a topic branch and open a pull request instead; never push to main.",
+            file=sys.stderr,
+        )
         return 2
 
     for pattern, reason in BLOCKED:

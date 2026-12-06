@@ -32,6 +32,16 @@ Instructions for AI coding agents (and humans) working in this repository.
   code base are documented first by the [`sdk-port-proposer`](.claude/agents/sdk-port-proposer.md) subagent.
   It writes only proposals (`sdk/docs/proposals/<domain>/<name>.md`) and never touches code.
 
+## Branches and pull requests
+
+- **Always work on a branch, never directly on `main`.** Before making any change, create a topic branch
+  (for example `docs/agents-branch-workflow`, `feat/inventory-panel`, `fix/save-crash`), unless you are
+  already on one.
+- **Every branch is meant to become a pull request.** Keep it focused on one change, so it can be reviewed
+  and merged on its own.
+- Commit on the branch as usual; publishing (`git push`) and opening the pull request are hand-offs to the
+  user (see Guardrails). Tell them the branch name and what the pull request should contain.
+
 ## Guardrails
 
 - Claude Code hooks in [`.claude/settings.json`](.claude/settings.json) block destructive, history-rewriting and

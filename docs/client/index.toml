@@ -16,8 +16,8 @@ status = "planned"
 [[documents]]
 path = "ui.md"
 title = "UI and screens"
-summary = "UI conventions, screens and navigation."
-status = "planned"
+summary = "Analysis of the Android GUI and the proposed desktop layout: shell, navigation rail, activity dock, master-detail screens."
+status = "draft"
 
 [[documents]]
 path = "audio.md"

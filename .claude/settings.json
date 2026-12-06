@@ -15,7 +15,14 @@
       "Bash(git log:*)",
       "Bash(git show:*)",
       "Bash(git -C inspiration/android log:*)",
-      "Bash(git -C inspiration/android rev-parse:*)"
+      "Bash(git -C inspiration/android rev-parse:*)",
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr status:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -28,7 +35,6 @@
       "Edit(./.claude/hooks/**)",
       "Edit(./inspiration/**)",
       "Bash(sudo:*)",
-      "Bash(git push:*)",
       "Bash(cargo publish:*)"
     ]
   },

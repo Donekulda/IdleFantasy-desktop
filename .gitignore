@@ -20,6 +20,9 @@ rustc-ice-*.txt
 lcov.info
 tarpaulin-report.*
 
+# Player mods (docs/client/content.md)
+/mods/
+
 # Release artifacts
 dist/
 

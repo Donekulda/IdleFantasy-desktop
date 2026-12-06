@@ -116,15 +116,15 @@ fn skill_detail(parent: &mut ChildSpawnerCommands, ctx: &UiCtx, ui: SkillsUi) {
     let Some(skill) = ctx.game.skills.get(ui.skill) else {
         return;
     };
-    // The SDK view will say which activities are locked and why; the mock derives it from the level.
-    let unlocked = |level_required: u32| skill.level >= level_required;
-    let selected = ui.activity.unwrap_or_else(|| {
-        skill
-            .activities
-            .iter()
-            .rposition(|a| unlocked(a.level_required))
-            .unwrap_or(0)
-    });
+    // Locks come from the SDK requirement of each content entry (mock activities: the skill level).
+    let locks: Vec<Option<String>> = skill
+        .activities
+        .iter()
+        .map(|a| a.locked(&ctx.game, skill))
+        .collect();
+    let selected = ui
+        .activity
+        .unwrap_or_else(|| locks.iter().rposition(Option::is_none).unwrap_or(0));
 
     let mut pane = card(parent, theme);
     pane.insert(Node {
@@ -166,7 +166,8 @@ fn skill_detail(parent: &mut ChildSpawnerCommands, ctx: &UiCtx, ui: SkillsUi) {
         section_header(pane, theme, "Activities");
         scroll_column(pane, 2.0).with_children(|list| {
             for (index, activity) in skill.activities.iter().enumerate() {
-                let is_unlocked = unlocked(activity.level_required);
+                let lock = &locks[index];
+                let is_unlocked = lock.is_none();
                 let mut entity = list_row(list, theme, is_unlocked && index == selected);
                 let (radio, color) = match (is_unlocked, index == selected) {
                     (false, _) => ("[x]", theme.text_dim),
@@ -191,19 +192,20 @@ fn skill_detail(parent: &mut ChildSpawnerCommands, ctx: &UiCtx, ui: SkillsUi) {
                         theme.text_dim,
                     ));
                     r.spawn(Node {
-                        width: px(52.0),
+                        min_width: px(52.0),
                         justify_content: JustifyContent::End,
                         ..default()
                     })
-                    .with_child(label(
-                        format!("Lv {}", activity.level_required),
-                        theme.font_sm,
-                        if is_unlocked {
-                            theme.text_muted
-                        } else {
-                            theme.danger
-                        },
-                    ));
+                    .with_child(match lock {
+                        None => label(
+                            format!("Lv {}", activity.level_required),
+                            theme.font_sm,
+                            theme.text_muted,
+                        ),
+                        Some(reason) => {
+                            label(format!("Needs {reason}"), theme.font_sm, theme.danger)
+                        }
+                    });
                 });
                 if is_unlocked {
                     entity.observe(move |_: On<PointerClick>, mut ui: ResMut<SkillsUi>| {

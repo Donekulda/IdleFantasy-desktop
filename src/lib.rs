@@ -1,10 +1,12 @@
 #![allow(clippy::type_complexity)]
 
+mod content;
 mod gameplay;
 mod loading;
 mod menu;
 mod ui;
 
+use crate::content::ContentPlugin;
 use crate::gameplay::GameplayPlugin;
 use crate::loading::LoadingPlugin;
 use crate::menu::MenuPlugin;
@@ -30,7 +32,9 @@ pub struct GamePlugin;
 
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
+        // Content first: the UI builds its data from it.
         app.init_state::<GameState>().add_plugins((
+            ContentPlugin,
             LoadingPlugin,
             MenuPlugin,
             GameplayPlugin,

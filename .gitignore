@@ -63,3 +63,15 @@ CLAUDE.local.md
 .aider.chat.history.md
 .aider.input.history
 .aider.tags.cache.v*/
+
+# Backups
+*.bak
+
+# Python (agent hooks)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

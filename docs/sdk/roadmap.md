@@ -25,19 +25,16 @@ Android `acb5e303`, and the `sdk` dependency enabled in the desktop `Cargo.toml`
 content, layers and mods, requirement expressions, traits, Fluent text) is decided in
 [SDK ADR 0002](../../sdk/docs/architecture/decisions/0002-content-model-layers-and-text.md).
 
-In review (SDK pull requests):
+Merged: content layers (IdleFantasy-sdk#2: base first, mods after, later wins; `null` removes an entry;
+`layer.json` manifests with ignore patterns and the base `content_version`; per-entry provenance naming the layer)
+and SDK CI (IdleFantasy-sdk#4: fmt, clippy, tests with the base content validating clean, a no-default-features
+build).
 
-- IdleFantasy-sdk#2: content layers (base first, mods after, later wins; `null` removes an entry), `layer.json`
-  manifests with ignore patterns and the base `content_version`, per-entry provenance naming the layer.
-- IdleFantasy-sdk#3 (stacked on #2): the `Requirement` expression tree with legacy gate fields converted at
-  load, `evaluate`/`explain` over a `RequirementState` trait, reference and cycle validation, and the traits
-  framework.
-- IdleFantasy-sdk#4: CI running fmt, clippy, tests (base content must validate clean) and a no-default-features
-  build.
-
-First desktop consumer (IdleFantasy-desktop#4, which adds `docs/client/content.md`): the client loads the
-base plus mods from `mods/load_order.txt`, the skills screen lists the SDK gathering tables and shows their
-requirement locks. Phase 0 is complete when these are merged.
+In review: the `Requirement` expression tree with legacy gate fields converted at load, `evaluate`/`explain` over
+a `RequirementState` trait, reference and cycle validation, and the traits framework (IdleFantasy-sdk#5); the
+first desktop consumer (IdleFantasy-desktop#5, which adds `docs/client/content.md`): the client loads the base plus
+mods from `mods/load_order.txt`, and the skills screen lists the SDK gathering tables with their requirement locks.
+Phase 0 is complete when both are merged.
 
 Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
 SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.

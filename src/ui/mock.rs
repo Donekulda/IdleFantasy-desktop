@@ -5,6 +5,7 @@
 use bevy::prelude::*;
 use sdk::Content;
 use sdk::content::{Requirement, RequirementState, Table};
+use sdk::skills::xp::{level_for_xp, next_level_threshold, progress_fraction};
 
 use crate::content::GameContent;
 
@@ -68,7 +69,7 @@ impl ActivityView {
                     missing.join(", ")
                 })
             }
-            None => (skill.level < self.level_required)
+            None => (skill.level() < self.level_required)
                 .then(|| format!("{} {}", skill.name, self.level_required)),
         }
     }
@@ -84,7 +85,7 @@ impl RequirementState for PlayerLevels<'_> {
             .skills
             .iter()
             .find(|s| s.name.eq_ignore_ascii_case(skill))
-            .map_or(1, |s| s.level)
+            .map_or(1, SkillView::level)
     }
     fn total_level(&self) -> u32 {
         self.0.player.total_level
@@ -204,18 +205,24 @@ fn content_activities(content: &'static Content, skill: &str) -> Option<Vec<Acti
 pub struct SkillView {
     pub name: &'static str,
     pub category: SkillCategory,
-    pub level: u32,
+    /// Total XP; the level, its thresholds and the progress are derived from it by the SDK XP table.
     pub xp: u64,
-    pub level_xp: u64,
-    pub next_level_xp: u64,
     pub bonus: &'static str,
     pub activities: Vec<ActivityView>,
 }
 
 impl SkillView {
+    pub fn level(&self) -> u32 {
+        level_for_xp(self.xp).into()
+    }
+
+    /// XP at which the next level begins (the cap's own threshold at the cap).
+    pub fn next_level_xp(&self) -> u64 {
+        next_level_threshold(self.xp)
+    }
+
     pub fn progress(&self) -> f32 {
-        let span = self.next_level_xp.saturating_sub(self.level_xp).max(1);
-        (self.xp.saturating_sub(self.level_xp) as f32 / span as f32).clamp(0.0, 1.0)
+        progress_fraction(self.xp)
     }
 }
 
@@ -374,13 +381,9 @@ impl MockGame {
         session.started_at = now;
         let mut level_up = None;
         if let Some(skill) = self.skill_mut(skill_name) {
+            let before = skill.level();
             skill.xp += xp;
-            while skill.xp >= skill.next_level_xp {
-                skill.level += 1;
-                skill.level_xp = skill.next_level_xp;
-                skill.next_level_xp += skill.next_level_xp / 10;
-                level_up = Some(skill.level);
-            }
+            level_up = (skill.level() > before).then(|| skill.level());
         }
         let mut event = format!("Collected {activity} | +{} {skill_name} XP", fmt_count(xp));
         if let Some(level) = level_up {
@@ -459,20 +462,14 @@ fn activity(name: &'static str, level_required: u32, xp_per_hour: u64) -> Activi
 fn skill(
     name: &'static str,
     category: SkillCategory,
-    level: u32,
     xp: u64,
-    level_xp: u64,
-    next_level_xp: u64,
     bonus: &'static str,
     activities: Vec<ActivityView>,
 ) -> SkillView {
     SkillView {
         name,
         category,
-        level,
         xp,
-        level_xp,
-        next_level_xp,
         bonus,
         activities,
     }
@@ -525,23 +522,11 @@ impl MockGame {
             activity("Runite ore", 85, 31_000),
         ];
         let skills = vec![
-            skill(
-                "Mining",
-                Gathering,
-                81,
-                2_210_000,
-                2_192_000,
-                2_421_000,
-                "x2.00 tool bonus",
-                ores,
-            ),
+            skill("Mining", Gathering, 2_210_000, "x2.00 tool bonus", ores),
             skill(
                 "Fishing",
                 Gathering,
-                96,
                 10_400_000,
-                9_684_000,
-                10_692_000,
                 "+15% double catch",
                 vec![
                     activity("Shrimp", 1, 3_500),
@@ -554,10 +539,7 @@ impl MockGame {
             skill(
                 "Woodcutting",
                 Gathering,
-                88,
                 4_540_000,
-                4_385_000,
-                4_842_000,
                 "x1.75 axe bonus",
                 vec![
                     activity("Oak", 15, 7_000),
@@ -570,10 +552,7 @@ impl MockGame {
             skill(
                 "Farming",
                 Gathering,
-                64,
                 640_000,
-                605_000,
-                668_000,
                 "4 plots",
                 vec![
                     activity("Potatoes", 1, 2_500),
@@ -584,10 +563,7 @@ impl MockGame {
             skill(
                 "Fletching",
                 Crafting,
-                92,
                 7_100_000,
-                6_517_000,
-                7_195_000,
                 "+10% speed (Guild)",
                 vec![
                     activity("Arrow shafts", 1, 3_000),
@@ -598,10 +574,7 @@ impl MockGame {
             skill(
                 "Smithing",
                 Crafting,
-                77,
                 1_510_000,
-                1_475_000,
-                1_629_000,
                 "Gold gauntlets off",
                 vec![
                     activity("Bronze bar", 1, 3_200),
@@ -612,10 +585,7 @@ impl MockGame {
             skill(
                 "Cooking",
                 Crafting,
-                99,
                 13_100_000,
-                13_034_431,
-                14_391_160,
                 "Max level",
                 vec![
                     activity("Lobster", 40, 18_000),
@@ -625,10 +595,7 @@ impl MockGame {
             skill(
                 "Crafting",
                 Crafting,
-                70,
                 740_000,
-                737_000,
-                814_000,
                 "",
                 vec![
                     activity("Leather gloves", 1, 2_800),
@@ -638,10 +605,7 @@ impl MockGame {
             skill(
                 "Agility",
                 Support,
-                72,
                 900_000,
-                899_000,
-                992_000,
                 "Graceful set",
                 vec![
                     activity("Gnome course", 1, 6_000),
@@ -651,10 +615,7 @@ impl MockGame {
             skill(
                 "Prayer",
                 Support,
-                75,
                 1_230_000,
-                1_210_000,
-                1_336_000,
                 "Bone Altar",
                 vec![
                     activity("Big bones", 1, 5_000),
@@ -664,10 +625,7 @@ impl MockGame {
             skill(
                 "Thieving",
                 Support,
-                68,
                 610_000,
-                605_000,
-                668_000,
                 "",
                 vec![
                     activity("Man", 1, 2_000),
@@ -1037,5 +995,56 @@ impl MockGame {
             }],
             events: vec!["Collected 412 Runite ore | Level up: Mining 81".to_string()],
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use sdk::skills::xp::xp_for_level;
+
+    use super::*;
+
+    #[test]
+    fn mock_levels_come_from_the_sdk_xp_table() {
+        let game = MockGame::mock();
+        let levels: Vec<(&str, u32)> = game.skills.iter().map(|s| (s.name, s.level())).collect();
+        assert_eq!(
+            levels,
+            [
+                ("Mining", 81),
+                ("Fishing", 96),
+                ("Woodcutting", 88),
+                ("Farming", 68), // the old hand-written 64 did not match its XP
+                ("Fletching", 92),
+                ("Smithing", 77),
+                ("Cooking", 99),
+                ("Crafting", 70),
+                ("Agility", 72),
+                ("Prayer", 75),
+                ("Thieving", 68),
+            ]
+        );
+        assert!(
+            game.skills
+                .iter()
+                .all(|s| (0.0..=1.0).contains(&s.progress()))
+        );
+    }
+
+    #[test]
+    fn collecting_levels_up_on_the_real_curve() {
+        let mut game = MockGame::mock();
+        let mining = game.skills.iter().position(|s| s.name == "Mining").unwrap();
+        game.skills[mining].xp = xp_for_level(sdk::skills::Level::new(82)) - 1;
+        game.session = Some(SessionView {
+            skill: "Mining",
+            activity: "Runite ore",
+            started_at: 0.0,
+            duration: 10.0,
+            xp: 100,
+        });
+        game.collect(10.0);
+        assert_eq!(game.skills[mining].level(), 82);
+        assert!(game.events.last().unwrap().contains("Level up: Mining 82"));
     }
 }

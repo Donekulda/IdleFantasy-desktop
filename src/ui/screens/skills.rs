@@ -21,7 +21,7 @@ const DURATIONS: [(&str, f64); 4] = [
 pub fn build(parent: &mut ChildSpawnerCommands, ctx: &UiCtx) {
     let theme = &*ctx.theme;
     let ui = *ctx.skills;
-    let total: u32 = ctx.game.skills.iter().map(|s| s.level).sum();
+    let total: u32 = ctx.game.skills.iter().map(|s| s.level()).sum();
     header(parent, theme, "Skills", &format!("Skill total {total}")).with_children(|h| {
         tab_row(
             h,
@@ -103,7 +103,7 @@ fn skill_row<'a>(
             ..default()
         })
         .with_child(label(
-            format!("Lv {}", skill.level),
+            format!("Lv {}", skill.level()),
             theme.font_sm,
             theme.primary,
         ));
@@ -145,7 +145,7 @@ fn skill_detail(parent: &mut ChildSpawnerCommands, ctx: &UiCtx, ui: SkillsUi) {
                     format!(
                         "{} / {} XP",
                         fmt_compact(skill.xp),
-                        fmt_compact(skill.next_level_xp)
+                        fmt_compact(skill.next_level_xp())
                     ),
                     theme.font_xs,
                     theme.text_muted,
@@ -153,7 +153,7 @@ fn skill_detail(parent: &mut ChildSpawnerCommands, ctx: &UiCtx, ui: SkillsUi) {
             });
             r.spawn(spacer());
             r.spawn(label(
-                format!("Lv {}", skill.level),
+                format!("Lv {}", skill.level()),
                 theme.font_xl,
                 theme.primary,
             ));

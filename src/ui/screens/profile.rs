@@ -51,6 +51,7 @@ pub fn build(parent: &mut ChildSpawnerCommands, ctx: &UiCtx) {
             2 => {
                 scroll_column(detail, 2.0).with_children(|list| gear_rows(list, theme, &game.gear));
             }
+            8 => bonuses(detail, theme, game),
             section => {
                 card(detail, theme).with_children(|c| {
                     c.spawn(card_title(theme, SECTIONS[section]));
@@ -120,6 +121,28 @@ fn inventory_grid(parent: &mut ChildSpawnerCommands, theme: &Theme, game: &MockG
                         theme.primary,
                     ));
                 });
+            }
+        });
+    });
+}
+
+/// Prestige points each skill would award now; the amounts come from the SDK prestige rule.
+fn bonuses(parent: &mut ChildSpawnerCommands, theme: &Theme, game: &MockGame) {
+    scroll_column(parent, 0.0).with_children(|scroll| {
+        card(scroll, theme).with_children(|c| {
+            c.spawn(card_title(theme, "Prestige"));
+            let total: u32 = game.skills.iter().map(|s| s.prestige_points()).sum();
+            c.spawn(label(
+                format!("Ready to prestige: +{total} points"),
+                theme.font_sm,
+                theme.text,
+            ));
+            for skill in game.skills.iter().filter(|s| s.prestige_points() > 0) {
+                c.spawn(label(
+                    format!("{}: +{} points", skill.name, skill.prestige_points()),
+                    theme.font_xs,
+                    theme.text_muted,
+                ));
             }
         });
     });

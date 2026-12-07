@@ -5,6 +5,7 @@
 use bevy::prelude::*;
 use sdk::Content;
 use sdk::content::{Requirement, RequirementState, Table};
+use sdk::skills::prestige::points_for_xp;
 use sdk::skills::xp::{level_for_xp, next_level_threshold, progress_fraction};
 
 use crate::content::GameContent;
@@ -223,6 +224,11 @@ impl SkillView {
 
     pub fn progress(&self) -> f32 {
         progress_fraction(self.xp)
+    }
+
+    /// Prestige points prestiging this skill would award now (0 below the level cap), from the SDK rule.
+    pub fn prestige_points(&self) -> u32 {
+        points_for_xp(self.xp)
     }
 }
 
@@ -1046,5 +1052,13 @@ mod tests {
         game.collect(10.0);
         assert_eq!(game.skills[mining].level(), 82);
         assert!(game.events.last().unwrap().contains("Level up: Mining 82"));
+    }
+
+    #[test]
+    fn prestige_points_come_from_the_sdk_rule() {
+        let mut game = MockGame::mock();
+        assert!(game.skills.iter().all(|s| s.prestige_points() == 0));
+        game.skills[0].xp = xp_for_level(sdk::skills::Level::MAX);
+        assert_eq!(game.skills[0].prestige_points(), 3);
     }
 }

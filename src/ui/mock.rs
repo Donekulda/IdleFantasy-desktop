@@ -1057,7 +1057,8 @@ mod tests {
     #[test]
     fn prestige_points_come_from_the_sdk_rule() {
         let mut game = MockGame::mock();
-        assert!(game.skills.iter().all(|s| s.prestige_points() == 0));
+        game.skills[0].xp = xp_for_level(sdk::skills::Level::MAX) - 1;
+        assert_eq!(game.skills[0].prestige_points(), 0);
         game.skills[0].xp = xp_for_level(sdk::skills::Level::MAX);
         assert_eq!(game.skills[0].prestige_points(), 3);
     }

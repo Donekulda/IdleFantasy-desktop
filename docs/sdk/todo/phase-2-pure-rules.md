@@ -2,7 +2,7 @@
 
 Deterministic formulas with exact numeric parity; the easiest and most testable ports first.
 
-> Status: in progress (2026-12-07). Part of the [SDK ToDo](../todo.md); gate-driven, so the SDK stays testable.
+> Status: done except the items marked `[~]` (2026-12-07). Part of the [SDK ToDo](../todo.md); gate-driven, so the SDK stays testable.
 > Most items landed in SDK PR #7; the rest is on the SDK branch `feat/phase-2-pure-rules`.
 
 ## Inputs
@@ -43,6 +43,14 @@ Grilling the open questions of the proposals widened the design; the new proposa
 sockets and sigils (generic socket system, replaces the Elder-armour special case) and currencies (wallet, `Cost`, `Grant`,
 `Quote`, `Limit`, a generic `shops.json`). They are not built in Phase 2: content in Phase 1 style, state in Phase 3, commands and
 views in Phase 5. The generic list `ViewQuery` and the quote flow are recorded in [engine-api](../engine-api.md).
+
+## Open questions
+
+- **Tower dump** (hand-off): who runs the Kotlin dump into `fixtures/android/tower_scaling.json`, and when? Until then `TowerScaling` is checked only against the shipped `tower.json`.
+- **Light-armour damage comparisons**: they need the combat simulator (Phase 4). Do they stay ordinal comparisons, or do we freeze Kotlin numbers as fixtures?
+- **Four proposals are still `open`** and need a decision before they are built: `core/currencies`, `core/sockets-and-sigils`, `core/modifier-activation` and `core/content-reference`. ADR 0005 accepted the direction; what is missing is the build order (content reference tooling first, `schemars` to be vetted).
+- **Provisional modifier ranks** (`Owned` 55, `Exists` 60, `Sigil` 45, `Pet` 35): confirm or re-weight when the activation and sockets proposals are built.
+- **Coin attribution and the `Origin::Purchased` naming quirk** for the pet term: keep, or rename the origin?
 
 ## Navigation
 

@@ -25,12 +25,12 @@ Details: [phase-0-workspace](todo/phase-0-workspace.md)
 
 Goal: an empty but green SDK that every later phase can add tests to.
 
-- [ ] Convert `sdk/` to a workspace; crates per [crate layout](crate-layout.md) (`if-content`, `if-core`, `if-sim`, facade).
-- [ ] CI: `fmt`, `clippy -D warnings`, `test`, docs index check (`prek`).
-- [ ] Add test dependencies (`proptest`, a snapshot/fixture helper) after dependency vetting.
-- [ ] Parity fixture workflow: a documented script that generates reference tables from the Kotlin code into `tests/fixtures/`.
-- [ ] Write [testing](../../sdk/docs/process/testing.md) (currently a stub): exact, statistical, property, scenario and golden-save tests.
-- [ ] Enable `sdk` as a dependency in the desktop `Cargo.toml`.
+- [x] Convert `sdk/` to a workspace; crates per [crate layout](crate-layout.md) (`if-content`, `if-core`, `if-sim`, facade).
+- [~] CI: `fmt`, `clippy -D warnings`, `test`, docs index check (`prek`).
+- [~] Add test dependencies (`proptest`, a snapshot/fixture helper) after dependency vetting.
+- [x] Parity fixture workflow: a documented script that generates reference tables from the Kotlin code into `tests/fixtures/`.
+- [~] Write [testing](../../sdk/docs/process/testing.md) (currently a stub): exact, statistical, property, scenario and golden-save tests.
+- [~] Enable `sdk` as a dependency in the desktop `Cargo.toml`.
 
 Gate: `cargo test --workspace` is green in CI; desktop builds against the SDK.
 
@@ -40,12 +40,12 @@ Details: [phase-1-content](todo/phase-1-content.md)
 
 Goal: all game data loads and is cross-checked, with no game rules yet.
 
-- [ ] Proposal: content types from `assets/data/**` (skills, items, equipment, enemies, dungeons, recipes, quests, ...).
-- [ ] Typed IDs (resolve the open question: `Arc<str>` newtypes vs interned `u32`).
-- [ ] Serde types for each JSON file, starting with `xp_table`, `items`, `skills/*`, then the rest.
-- [ ] `Content::load` and `Content::validate()`: dangling references, duplicate IDs, impossible values.
-- [ ] Embedded content copy plus a CI diff against `inspiration/android/.../assets/data`.
-- [ ] Tests: every Android data file loads; deliberately broken fixtures produce precise errors.
+- [x] Proposal: content types from `assets/data/**` (skills, items, equipment, enemies, dungeons, recipes, quests, ...).
+- [~] Typed IDs (resolve the open question: `Arc<str>` newtypes vs interned `u32`).
+- [x] Serde types for each JSON file, starting with `xp_table`, `items`, `skills/*`, then the rest.
+- [x] `Content::load` and `Content::validate()`: dangling references, duplicate IDs, impossible values.
+- [~] Embedded content copy (done); the CI diff against Android is superseded by ADR 0002 (the SDK owns `content/`).
+- [x] Tests: the embedded content loads and validates clean; deliberately broken fixtures produce precise errors.
 
 Gate: all Android data files load and validate in CI.
 

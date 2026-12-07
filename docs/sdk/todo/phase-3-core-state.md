@@ -15,6 +15,7 @@ The building blocks shared by the simulators and the engine.
 
 - [ ] `Clock` trait (wall time plus timezone info) with a `FakeClock` for tests.
 - [ ] `Rng` trait with a seeded implementation; a way to fork independent streams per session.
+- [ ] Statistical test of `sigil_scaled_qty` (port of the 100,000-draw case of `SigilScaledQtyTest`: extra rate in 0.14..0.16 for `(1, 1.15)`), once the seeded `Rng` exists; the deterministic cases are already in `if-core/tests/sigil_scaled_qty.rs`.
 - [ ] Error and result conventions from the [engine API](../engine-api.md).
 
 ## State

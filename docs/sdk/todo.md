@@ -55,11 +55,11 @@ Details: [phase-2-pure-rules](todo/phase-2-pure-rules.md)
 
 Goal: deterministic formulas with exact numeric parity; the easiest and most testable ports first.
 
-- [ ] `XpTable` and level lookup (anchor: level 99 = 13,034,431 XP); port `XpTableTest`.
-- [ ] Prestige points and `PrestigeBoosts`; port `PrestigePointsTest`.
-- [ ] `TowerScaling`, `ToolEfficiency`, `HeirloomStats`; port `HeirloomStatsTest`.
-- [ ] Modifier skeleton: how boosts stack, in one place, with unit tests per source.
-- [ ] Property tests: `level = f(xp)`, monotonic XP, no overflow at max level.
+- [x] `XpTable` and level lookup (anchor: level 99 = 13,034,431 XP); port `XpTableTest`.
+- [x] Prestige points and `PrestigeBoosts`; port `PrestigePointsTest`.
+- [x] `TowerScaling`, `ToolEfficiency`, `HeirloomStats`; port `HeirloomStatsTest` (tower: Kotlin dump still to generate).
+- [x] Modifier skeleton: how boosts stack, in one place, with unit tests per source.
+- [x] Property tests: `level = f(xp)`, monotonic XP, no overflow at max level.
 
 Gate: ported Kotlin unit tests and table fixtures are green with identical numbers.
 

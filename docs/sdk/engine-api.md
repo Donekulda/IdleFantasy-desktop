@@ -61,8 +61,8 @@ Rules:
 
 - A command either fully applies or returns `CommandError` with the state untouched (validate first, then mutate;
   no partial writes such as Android's multi-step repository calls that rely on the mutex for atomicity).
-- Errors are typed and carry what the UI needs (`NotEnoughCoins { need, have }`, `LevelTooLow { need, have }`,
-  `SlotBusy`, `QueueFull`), never display strings.
+- Errors are typed and carry what the UI needs (`NotEnough { part, need, have }` for any currency or item part of a
+  cost, `LevelTooLow { need, have }`, `QuoteChanged`, `SlotBusy`, `QueueFull`), never display strings.
 - Commands are plain data: serializable, so they can be logged, replayed in tests, or crossed over FFI as-is.
 
 ## Events
@@ -95,6 +95,30 @@ v.session(slot);                         // SessionView { state, progress(now), 
 v.combat_gear_comparison(dungeon);       // "how does my gear stack up" (CombatSimulator.estimateSurvival)
 v.inventory(filter); v.shop(); v.quest_log(); v.guild(id); v.house(); …
 ```
+
+### Lists: one generic view query
+
+Every list view (inventory, shop offers, loot of a collect, sockets, quest log, …) takes the same query, so a client can offer
+the player the ordering and filtering they want without writing rules:
+
+```rust
+v.inventory(&ViewQuery { sort: vec![(SortKey::Value, Direction::Desc), (SortKey::Name, Direction::Asc)],
+                         filter: vec![Filter::Category("food")] });
+```
+
+- Each list declares the sort keys and filters it supports (name, quantity, value, category, source of a bonus, …); the SDK owns
+  their meaning (a value or a category is game data), the client only passes the choice.
+- The player's choice is **client state** (settings): it is never part of a save and never changes game state.
+- This is unrelated to the **canonical RNG draw order** of a settlement (sorted by item id, fixed): presentation order is the
+  player's, simulation order is deterministic. Decided 2026-12-07; built with the first views in Phase 5.
+
+### Prices: quotes
+
+Prices are never computed by the client. `v.shop()` and `v.quote(&offer)` return a `Quote` (the final costs and grants after price
+modifiers, rounding, floors and the "sell price is below the buy price" clamp); the `Buy`/`Sell` command carries the quote it
+expects and the engine recomputes it, failing with `QuoteChanged` if anything moved, so the screen can never show one price and
+charge another. A limited offer or grant (daily boss tokens, weekly XP boost, stock) shows `LimitStatus { used, count, resets_at }`.
+Design: `sdk/docs/proposals/core/currencies.md`.
 
 Views exist so the **client never recomputes rules**: progress fractions, "can start" gating, estimated XP with
 all boosts baked in (Android's `estimatedXpGain` + `xp_boost_mult_at_queue` workaround disappears because the

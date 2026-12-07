@@ -3259,6 +3259,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "if-core"
+version = "0.1.0"
+dependencies = [
+ "if-content",
+]
+
+[[package]]
 name = "image"
 version = "0.25.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4903,6 +4910,7 @@ name = "sdk"
 version = "0.1.0"
 dependencies = [
  "if-content",
+ "if-core",
 ]
 
 [[package]]

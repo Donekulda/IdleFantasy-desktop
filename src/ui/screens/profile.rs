@@ -78,7 +78,7 @@ fn skills_grid(parent: &mut ChildSpawnerCommands, theme: &Theme, game: &MockGame
                 card(grid, theme).with_children(|tile| {
                     tile.spawn(label(skill.name, theme.font_sm, theme.text));
                     tile.spawn(label(
-                        format!("Lv {}", skill.level),
+                        format!("Lv {}", skill.level()),
                         theme.font_lg,
                         theme.primary,
                     ));

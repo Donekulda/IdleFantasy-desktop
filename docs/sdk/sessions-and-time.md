@@ -72,6 +72,7 @@ advance(now):
         repeat until the head session ends after `now` or the queue is empty
   roll resets whose next_reset_at <= now (daily, weekly, guild, seasonal bounty); emit DailyReset, ...
   expire blessings, XP boost, mercenary contracts; refresh farming patches' ready flags
+        (decided 2026-12-08: effects in the active set, expired at cycle boundaries; see below)
   return events
 ```
 
@@ -83,6 +84,28 @@ advance(now):
 - Early finishes: a boss or dungeon session can end before `ends_at` (kill or death). The SDK exposes
   `SessionPlan::effective_end()` (Android: `bossFightEndMs`, `bossEndAlarmOffsetMs`, `deathAlarmOffsetMs`) and
   `next_wakeup()` accounts for it.
+
+## Game clock and offline settlement (decided 2026-12-08)
+
+Design to come in the SDK proposal `core/game-clock`; terms in the [SDK glossary](../../sdk/docs/domains/glossary.md).
+Once built, this replaces the queue-only offline catch-up described above.
+
+- **Game clock.** Game time is a `u64` count of ticks. `ticks_per_game_second` is a variable (default 10) fixed per save;
+  content writes durations in game seconds or minutes, never in ticks. The `Clock` port still supplies wall time; a
+  **heartbeat** turns it into ticks at a rate, from an anchor stored in the save. Ticks only move forward.
+- **Cycles.** Scheduled work (expiries, charges, resets) happens at cycle boundaries (cycle length a variable, default one
+  game minute, aligned with the session frames), so it can be up to one cycle late, never early.
+- **No loop.** The heartbeat is a rate, not a timer: `advance` jumps to the next cycle that has work, and `next_wakeup()`
+  reports it. A **warp** multiplies the rate, so sessions, effects and resets all speed up together.
+- **Offline settlement** is a game rule, set by a trait on a game-mode sphere (chosen at save creation, or the base
+  default). Strategies, built in this order:
+  1. `segmented`: the offline span is cut where the active set changes (an effect ends, an event starts), each segment is
+     computed in closed form with the rates of its start, and the result is reduced by `offline_efficiency` (a variable,
+     raised by the `OfflineEfficiency` modifier).
+  2. `simulate`: the same segments with a stochastic draw per segment and no reduction.
+  3. `essence`: offline time becomes `time_essence`, spent on warps.
+- **Offline cap.** `offline_cap` is a content variable (overridable by layers) that the `OfflineCap` modifier can raise.
+- A session uses the effects active at its start, like `level_at_start`.
 
 ## Time and resets
 

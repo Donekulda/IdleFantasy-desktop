@@ -13,10 +13,20 @@ lives. Nothing here blocks Phase 3 from starting: every proposal names an interi
 - **Blessings allowed at once is a variable**, default 1 (2026-12-09). It limits how many effects of the `blessing` effect group
   can be active at the same time. It replaces the proposal's yes/no `group_conflict`. Still open: what happens when the limit is
   reached and another blessing is applied (see S2).
+- **The Elder Isle rule is data, written as a forbid rule with wildcards** (2026-12-09; settles S1 in direction). A realm sphere
+  declares what it forbids through parameters, for example `forbid: { blessings: "*", ... }`, and can name exceptions. This is
+  Android's faithful rule (option A) expressed in content rather than code, and it works with the selector additions `except` and
+  `kinds` (S7), which are therefore kept. Each realm carries its own forbid list. Still open: the exact syntax, what a wildcard
+  ranges over (sources, kinds, tags) and the full list for the Isle.
+- **`clock_trust` is kept and used by the system** (2026-12-09; settles part of G6). The device clock is used anyway to work out the
+  time since the last run, and so how much `time_essence` the player is credited; `clock_trust` limits that credit when the device
+  clock cannot be trusted. Still open: the exact rule for a clock set backwards or far forwards, and whether it applies to every
+  game mode or only to ironman.
 
 ## Spheres and effects (`core/spheres-and-effects`)
 
-- **S1. Which Elder Isle rule?** Options: **A** faithful (the Isle denies exactly what Android skips: boosts, blessings, Goose
+- **S1. Which Elder Isle rule?** (Direction decided 2026-12-09, see above: option A as data with a wildcard `forbid`; syntax and
+  full list are open.) Options: **A** faithful (the Isle denies exactly what Android skips: boosts, blessings, Goose
   pet, prestige xp/yield, tool efficiency, ...; gear and combat terms keep applying), **B** tag-driven (content tags terms
   `mainland_only`, the Isle denies the tag, untagged terms apply), **C** simple (the Isle denies every source except gear and sigils).
   Recommendation: A for parity, B if mods should extend it. Side effect to know: gear and tool terms apply on the Isle today.
@@ -28,7 +38,7 @@ lives. Nothing here blocks Phase 3 from starting: every proposal names an interi
   a potion twice. Confirm, and confirm the lock is an engine reason, not content.
 - **S5. Where does the save-signature demotion of tampered imported ironman saves live?** The Android wrapper, `import_android_export`, or nowhere.
 - **S6. `auto_use` needs combat-state Requirement leaves** (health percentage) that do not exist. Until then potions are used at the start in pouch order.
-- **S7. Proposed additions, keep / change / drop each:** selector `except` and `kinds`; Requirement leaf `EffectActive`; extra actions
+- **S7. Proposed additions, keep / change / drop each** (`except` and `kinds` are kept, the Isle rule needs them): selector `except` and `kinds`; Requirement leaf `EffectActive`; extra actions
   (`apply_effect`, `travel`, `unequip`, `use_item`, `edit_pouch`, `hire`, `change_race`); `modifier_source` on effects; modifier kind
   `EffectDuration`; the names `SphereActivation` and `CalendarWindow` fields; effect `requires` with downgrade; `EffectRef::ActiveInGroup`;
   widening `SkipReason` so an effect that denies a term can be named.
@@ -47,7 +57,7 @@ lives. Nothing here blocks Phase 3 from starting: every proposal names an interi
   into `time_essence` for the `essence` strategy. Needs `core/currencies`.
 - **G5. Is a one-minute cycle acceptable** when Android frames are 1/60 of a session (40 to 60 seconds)?
 - **G6. Proposed additions, keep / change / drop each:** the Part A / Part B split of settlement; removing the queue drain and its
-  catch-up budget; `clock_trust` capping game time instead of refusing completion; a wall clock set backwards holds game time; the `hours`
+  catch-up budget; `clock_trust` capping game time instead of refusing completion (**kept**, see above); a wall clock set backwards holds game time; the `hours`
   form of content durations.
 
 ## Entropy, chances and luck (`core/entropy`)
@@ -71,6 +81,19 @@ parsed into `DungeonData.encounterRate` in Android and passed in by tests and by
 picks the next enemy from the weighted spawn list immediately (`CombatSimulator.kt:81-83,122`). Its name suggests "chance per minute
 that an enemy shows up, otherwise the player idles", which would make quiet dungeons slower. Options: drop it (and say so in the
 validator and docs), keep it as inert data for mods, or give it that meaning (a behaviour change, so a new proposal).
+
+## Questions asked and answers (2026-12-09)
+
+Asked after the Phase 3 proposals were reviewed; kept as a record of what was explained and decided.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Blessing conflict (S2) | The number of blessings allowed at once is a configurable variable, default 1. Block-or-replace at the limit stays open. |
+| 2 | Elder Isle rule (S1): explain it | Explained options A, B and C. Decision: the rule is configured through params in the realm, for example `forbid: { blessings: "*", ... }`, working with the selector additions (`except`, `kinds`) for that realm. |
+| 3 | The proposed additions (S7, G6): explain them | Explained each. Decided one: `clock_trust` stays, because the device clock is used for the time since the last run and so for the `time_essence` credit. The others are still to be decided. |
+| 4 | Game clock questions (G1 to G5): explain more | Explained. Not decided yet. |
+| 5 | Save the open points | Saved in this file. |
+| 6 | What is `encounter_rate` for (E9) | Explained: declared and passed around in Android but read by no simulator code; options are drop, keep inert, or give it a use. Not decided yet. |
 
 ## Documents to update once these are decided
 

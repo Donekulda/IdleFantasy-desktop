@@ -8,13 +8,17 @@ Order of work, how parity with the Android app is verified, and what is still un
 
 | # | Phase | Delivers | Exit criterion |
 |---|---|---|---|
-| 0 | **Workspace and content** | `sdk/` workspace, facade `lib.rs`, `if-content` with all JSON types, `Content::validate()`, embedded content | All Android `assets/data` files load and validate in CI; desktop `Cargo.toml` can enable `sdk` |
-| 1 | **Pure rules** | `XpTable`, levels, prestige points, `TowerScaling`, tool efficiency, heirloom stats, modifiers skeleton | Exact numeric parity with Android unit tests (`XpTableTest`, `PrestigePointsTest`, `HeirloomStatsTest`) |
-| 2 | **Simulators** | Gathering, thieving, crafting, skilling dungeon, mercantile, carnival, combat (dungeon, boss, raid), pet battle | Statistical parity (below) and ported simulator tests green |
-| 3 | **Engine vertical slice** | `Engine`, `Clock`, `GameState` core (skills, inventory, equipment), `StartSession` / `advance` / `Collect` for mining and one dungeon, events, views, snapshot v1 | Desktop client starts a mining session, `advance` completes it, collect levels the skill, state survives a restart |
-| 4 | **Breadth** | Queue, workers, mercenaries, quests (daily, weekly, long-term, guild, story, hidden achievements), guilds, economy, town and housing, church and slayer, pets and arena, farming, seasonal, Elder Isle | Per-domain checklists in `docs/domains/*/rules.md` marked `stable` |
-| 5 | **Persistence and import** | Save migrations, slots, `import_android_export`, ironman signature | Real Android exports import without warnings; round-trip tests |
-| 6 | **Bindings and Android pilot** | `if-ffi`, Kotlin sample, simulators swapped inside the Android app (adoption steps 1-2) | Android build passes its own tests with SDK-backed simulators |
+| 0 | **Workspace and test harness** | `sdk/` workspace, facade `lib.rs`, CI | `cargo test --workspace` is green in CI; desktop builds against the SDK |
+| 1 | **Content model and validation** | `if-content` with all JSON types, `Content::validate()`, embedded content | All Android `assets/data` files load and validate in CI |
+| 2 | **Pure rules** | `XpTable`, levels, prestige points, `TowerScaling`, tool efficiency, heirloom stats, modifiers skeleton | Exact numeric parity with Android unit tests (`XpTableTest`, `PrestigePointsTest`, `HeirloomStatsTest`) |
+| 3 | **Core ports and state** | `Clock`, `Rng`, `GameState` core (skills, inventory, equipment), active set and policy | Property tests green; no wall clock or global RNG in SDK crates |
+| 4 | **Simulators** | Gathering, thieving, crafting, skilling dungeon, mercantile, carnival, combat (dungeon, boss, raid), pet battle | Statistical parity (below) and ported simulator tests green |
+| 5 | **Engine vertical slice** | `Engine`, `StartSession` / `advance` / `Collect` for mining and one dungeon, events, views, snapshot v1 | Desktop client starts a mining session, `advance` completes it, collect levels the skill, state survives a restart |
+| 6 | **Breadth** | Queue, workers, mercenaries, quests, guilds, economy, town and housing, church and slayer, pets and arena, farming, seasonal, Elder Isle | Per-domain checklists in `docs/domains/*/rules.md` marked `stable` |
+| 7 | **Persistence and import** | Save migrations, slots, `import_android_export`, ironman signature | Real Android exports import without warnings; round-trip tests |
+| 8 | **Bindings and Android pilot** | `if-ffi`, Kotlin sample, simulators swapped inside the Android app (adoption steps 1-2) | Android build passes its own tests with SDK-backed simulators |
+
+Numbers match the [SDK ToDo](todo.md).
 
 ### Phase 0 status
 
@@ -36,7 +40,7 @@ first desktop consumer (IdleFantasy-desktop#5, which adds `docs/client/content.m
 mods from `mods/load_order.txt`, and the skills screen lists the SDK gathering tables with their requirement locks.
 Phase 0 is complete when both are merged.
 
-### Phase 1 status
+### Phase 2 status
 
 Done (branch `feat/phase-1-pure-rules` in the `sdk` submodule), in the new `if-core` crate: the XP table and levels,
 prestige points and boosts, heirloom resolution, tool efficiency, the Mercantile ladder, tower floors and enemy
@@ -46,9 +50,16 @@ scaling, and the modifier stack with gear, set and tool sources (decided in
 (`slotForSkill` is replaced by content-derived `heirloom_for_skill`). The workspace split is kept
 ([SDK ADR 0004](../../sdk/docs/architecture/decisions/0004-keep-the-workspace-split.md)); `combat_style` is now a closed enum.
 Still to do: a parity sweep of tower floors 1 to 300 against real Kotlin output; the prestige and other sources of the
-modifier stack (Phase 3); `if-ffi` (Phase 6).
+modifier stack (Phase 3); `if-ffi` (Phase 8).
 
-Phases 3-4 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
+### Phase 3 status
+
+Built on SDK branches that await merging: clock and game clock, seeded rolls, error conventions, luck reservation
+and the integrity stub, `GameState`, the active set with its policy and pouch, and the gate tests. What is left per
+item is in [phase-3-core-state](todo/phase-3-core-state.md). This is the first phase with a desktop
+[test bed](../client/sdk-testbed.md).
+
+Phases 4-6 are developed alongside the desktop client screens, one domain at a time: a domain is "done" when the
 SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (menu → Play) is the first consumer.
 
 ## Testing strategy

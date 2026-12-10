@@ -42,3 +42,9 @@ path = "input.md"
 title = "Input"
 summary = "Keyboard, mouse and controls."
 status = "planned"
+
+[[documents]]
+path = "sdk-testbed.md"
+title = "SDK test bed"
+summary = "What the client adds to try SDK features by hand: real screens first, a dev Lab screen for the rest."
+status = "draft"

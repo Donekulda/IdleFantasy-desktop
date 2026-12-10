@@ -67,6 +67,12 @@ title = "SDK ToDo"
 summary = "Phased, test-gated work list for building the SDK after the Android reference."
 status = "draft"
 
+[[documents]]
+path = "open-decisions.md"
+title = "Decisions before Phase 3"
+summary = "The questions of the Phase 3 proposals and the authors' answers (Elder Isle rule, blessing limit, clocks, offline settlement, entropy, luck, naming)."
+status = "draft"
+
 [[folders]]
 path  = "todo"
 index = "todo/index.toml"

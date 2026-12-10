@@ -2,4 +2,5 @@
 
 Shared terminology across domains (skill, session, prestige, ...).
 
-> Status: planned - to be written.
+> Status: draft. Game-rule terms live in the [SDK glossary](../../sdk/docs/domains/glossary.md) (spheres and effects,
+> policy, game time, chances); this file only adds terms of the desktop client, none yet.

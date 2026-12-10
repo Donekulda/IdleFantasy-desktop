@@ -52,7 +52,7 @@ pub enum Command {
     // economy
     Buy { item: ItemId, qty: u32 }, Sell { items: Vec<(ItemId, u32)> }, BuryBones { bone: ItemId, qty: u32 },
     // meta-systems: claims, church, slayer, guilds, town, housing, pets, carnival, seasonal, ...
-    ClaimDaily { id: QuestId }, ActivateBlessing { key: BlessingId }, AcceptSlayerTask { .. }, /* … */
+    ClaimDaily { id: QuestId }, ActivateBlessing { key: BlessingId, replace: Option<BlessingId> },  // at the blessing limit refused unless `replace` names one (2026-12-10) AcceptSlayerTask { .. }, /* … */
 }
 pub struct Outcome { pub events: Vec<Event>, pub summary: Option<Summary> } // e.g. CollectSummary
 ```
@@ -149,6 +149,10 @@ live (Room, a file, SQLite). This keeps persistence policy (when to save, backup
 - All randomness flows from a per-session seed drawn from `RngSource` and stored in the session. A simulator is
   `fn(&Input, seed) -> SessionPlan`: same input and seed yield the same frames. Android already does this for
   Pet Arena (`pet_seed`) to replay fights; the SDK generalizes it.
+- Day generation (daily quests, guild, inn, mercenaries) forks from a **world seed** that defaults to the save's own seed
+  (decided 2026-12-10, per save instead of Android's shared day seed). The host may supply a shared world seed and the day
+  boundary (for a future multiplayer server or global events); the SDK does no networking itself. A set already generated
+  stays until its reset. Imported pet battles keep their frames only (`replay: frames_only`).
 - No `HashMap` iteration order in rules: use `BTreeMap` (or sorted iteration) wherever iteration affects outcomes,
   e.g. Android's per-gem drop loop over `gems` in `simulateMining`.
 - Floating point: simulators use `f32`/`f64` exactly where Kotlin does (`Float` accumulators like `oreAccumulator`)

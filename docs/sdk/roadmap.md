@@ -87,7 +87,8 @@ SDK rules, the views and a Bevy screen all exist. The skeleton in this repo (men
 1. ~~**Text format**~~: decided in SDK ADR 0002: Fluent (`.ftl`) compiled into an embedded table, translators on
    Weblate, Android translations imported once.
 2. **Sprites and shared art**: stay Android-owned, move to a shared assets repo, or be duplicated per client.
-3. **IDs**: `Arc<str>` newtypes vs interned `u32` with a string table (speed vs simplicity; matters only for combat loops).
+3. ~~**IDs**~~: decided 2026-12-08 (SDK ADR 0006, to be written): one `Arc<str>` newtype per kind with a private field, so
+   interning stays possible; see [phase 1](todo/phase-1-content.md).
 4. **Binary snapshot format** (`postcard` vs `bincode` vs JSON-only) and compression.
 5. **Elder Isle and seasonal events** as built-in modules or content-driven plugins, given how much they reuse core rules.
 6. ~~**Who owns the content JSON**~~: decided in SDK ADR 0002: the SDK owns `content/`; Android data is no longer

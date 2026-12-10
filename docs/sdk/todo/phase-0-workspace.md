@@ -2,7 +2,7 @@
 
 An empty but green SDK that every later phase can add tests to.
 
-> Status: mostly done (2026-12-07). Open items are marked `[~]`; see the open questions below. Part of the [SDK ToDo](../todo.md); gate-driven, so the SDK stays testable.
+> Status: mostly done (2026-12-07). Open items are marked `[~]`; the decisions below settle how they are done. Part of the [SDK ToDo](../todo.md); gate-driven, so the SDK stays testable.
 
 ## Inputs
 
@@ -34,12 +34,18 @@ An empty but green SDK that every later phase can add tests to.
 - [~] Enable `sdk` as a dependency in the desktop `Cargo.toml` and expose a trivial `sdk::version()`. The dependency is enabled; `sdk::version()` does not exist.
 - [x] Add a desktop smoke test that links the SDK. The desktop unit tests use the SDK XP table, prestige rule and content; the facade test lives in `sdk/tests/facade.rs`.
 
-## Open questions
+## Decided (2026-12-08)
 
-- Where does the docs index check run: SDK CI, a `prek` hook, or both (the SDK and the desktop repo each have their own `index.toml` tree)?
-- Which lint table and MSRV do we pin (`clippy::pedantic` subset)?
-- Does the determinism check use `clippy.toml` `disallowed-methods` (precise, needs the std paths listed) or a grep (simple, noisy)?
-- Do we need a snapshot helper (for example `insta`), or are hand-read golden files enough? Needs dependency vetting.
+The open items above are one SDK tooling PR, due before Phase 3:
+
+- **Docs index check**: a Rust test in each repo walks `docs/` and checks every `.md` against its `index.toml`; it runs
+  with `cargo test` in CI, and a `prek` hook calls it locally.
+- **Lints and MSRV**: a `[workspace.lints]` table with `unsafe_code = "forbid"` and `clippy::pedantic` as warnings, allowing
+  `module_name_repetitions`, `must_use_candidate` and `missing_errors_doc`; `rust-version = "1.85"` with a CI job on 1.85.
+  All new warnings are fixed in the same PR.
+- **Determinism check**: `clippy.toml` `disallowed-methods` / `disallowed-types` (wall clock, `std::fs`, `std::net`,
+  `std::env::var`, and global RNG once an RNG crate is added); tests that need one use `#[allow]` with a reason.
+- **Snapshot helper**: not needed yet; revisited, with dependency vetting, in Phase 4 (simulator distributions).
 
 ## Gate
 

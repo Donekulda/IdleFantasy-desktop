@@ -11,7 +11,7 @@ parent = "../index.toml"
 path = "glossary.md"
 title = "Glossary"
 summary = "Shared terminology across domains (skill, session, prestige, ...)."
-status = "planned"
+status = "draft"
 
 [[folders]]
 path = "skills"

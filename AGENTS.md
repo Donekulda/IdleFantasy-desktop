@@ -22,6 +22,8 @@ Instructions for AI coding agents (and humans) working in this repository.
 - Start with [`docs/CONCEPT.md`](docs/CONCEPT.md); navigate the docs top-down through `index.toml` files.
 - Game rules live in the SDK (`sdk/` submodule); the Bevy client in `src/` only presents them.
 - Keep every `.md` under `docs/` listed in the `index.toml` of its folder.
+- `docs/solutions/` holds documented solutions to past problems (bugs, patterns), by category with YAML
+  frontmatter (`module`, `tags`, `problem_type`); relevant when implementing or debugging in a documented area.
 
 ## Porting from the Android game
 
@@ -41,6 +43,7 @@ Instructions for AI coding agents (and humans) working in this repository.
   and merged on its own.
 - Commit on the branch as usual; publishing (`git push`) and opening the pull request are hand-offs to the
   user (see Guardrails). Tell them the branch name and what the pull request should contain.
+- After a solved, verified problem, offer once to invoke the `ce-compound` skill at the completion checkpoint when the work corrected a wrong belief about how something behaves: an approach that failed, a review finding that exposed a real defect, or an assumption, document, or first diagnosis that turned out wrong. A naming, style, or preference change does not count. Work that went as first planned does not need the offer. Do not judge whether the lesson deserves a document: `ce-compound` decides whether it qualifies and what holds it (a test, a lint rule, a coding standard, or a learning), and writes nothing when nothing qualifies. Offer at the checkpoint so what it writes can ship in the PR that produced it, and only where the repository treats captured learnings as tracked, committed knowledge.
 
 ## Guardrails
 

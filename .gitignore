@@ -75,3 +75,7 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Compound Engineering: machine-local settings and scratch space
+.compound-engineering/*.local.yaml
+.context/compound-engineering/

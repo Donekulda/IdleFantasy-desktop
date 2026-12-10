@@ -36,3 +36,9 @@ path = "testing.md"
 title = "Testing"
 summary = "SDK tests and headless tests of Bevy systems."
 status = "planned"
+
+[[documents]]
+path = "mcp-servers.md"
+title = "MCP servers"
+summary = "Project MCP servers in .mcp.json (Context7, GitHub), their keys and how to load them."
+status = "draft"

@@ -75,8 +75,9 @@ Prerequisites (decided 2026-12-08 while grilling the Phase 0-2 open questions; o
 2. Typed IDs: SDK ADR 0006, the `id_type!` newtypes and the switch of the `Content` keys.
 3. Proposals (`sdk-port-proposer`, docs only): `core/spheres-and-effects` (spheres, effects, policy, pouch, failure
    outcomes, Elder Isle rule), `core/game-clock` (ticks, cycles, heartbeat, warp, offline settlement),
-   `core/entropy` (entropy, luck intervention, chance scale).
-4. SDK ADRs 0007-0009 from those proposals. The spheres and effects code then lands inside Phase 3.
+   `core/entropy` (entropy, chaos intervention, chance scale), plus `core/luck` (new, 2026-12-10).
+4. SDK ADRs 0007-0010 from those proposals. Their open questions were decided on 2026-12-10
+   ([decisions before Phase 3](open-decisions.md)). The spheres and effects code then lands inside Phase 3.
 
 - [ ] `Clock` and `Rng` ports; a fake clock and a seeded RNG for tests.
 - [ ] Error type and result conventions from the [engine API](engine-api.md).

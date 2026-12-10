@@ -49,7 +49,9 @@ pub struct GameState {
     pub economy: EconomyState,        // mercenaries, inn, carnival tickets, mercantile (XP boost: an effect)
     pub seasonal: SeasonalState,
     pub elder_isle: ElderIsle,        // separate skill pool, quests, sigils
-    pub resets: ResetClock,           // frozen next-reset timestamps (daily, weekly, guild, bounty)
+    pub resets: ResetClock,           // frozen next resets per category, each on its clock kind (game or real, 2026-12-10)
+    pub stamps: SaveStamps,           // real time of the previous and the current save (2026-12-10)
+    pub rng: RngState,                // chance_scale, master_seed, stream_counter; world seed override from the host
     pub stats: Stats,                 // lifetime counters feeding hidden achievements
     pub pending: Vec<PendingNotice>,  // e.g. "capes awarded", unseen whats-new
 }
@@ -69,7 +71,8 @@ Principles:
    `EquipSlot`, `WorkerTier`.
 3. **Frozen resets.** Android already freezes `*_next_reset_at` at generation time so a timezone change cannot
    shift a reset. The SDK keeps this in `ResetClock` and never reads the system timezone directly
-   ([sessions and time](sessions-and-time.md)).
+   ([sessions and time](sessions-and-time.md)). Decided 2026-12-10: each category of reset or limit follows its own
+   clock kind (game or real, default real).
 4. **Pity and counters are state, not UI.** `divine_pity_misses`, `dwarven_pity_claims`, `dungeon_runs`,
    boss coin soft caps move into the owning sub-state (`quests`, `stats`, `sessions`).
 5. **Elder Isle is a parallel pool.** Android routes XP into `elderSkillXp` via `is_elder_session` and

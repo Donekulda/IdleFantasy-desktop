@@ -1,105 +1,120 @@
-# Open decisions before Phase 3
+# Decisions before Phase 3
 
-Questions the authors still have to decide, collected from the three Phase 3 design proposals and the grilling session of
-2026-12-07 to 2026-12-09. Each entry says what is open, why it matters, the proposer's recommendation and where the detail
-lives. Nothing here blocks Phase 3 from starting: every proposal names an interim for what is not decided.
+The questions the authors had to decide from the three Phase 3 design proposals, and the answers, from the grilling sessions of
+2026-12-07 to 2026-12-10. Each entry gives the question and the decision. Detail lives in the SDK proposals.
 
-> Status: open. Proposals live in the SDK repo under `docs/proposals/core/` (branch `docs/phase-3-proposals`):
-> `spheres-and-effects.md`, `game-clock.md`, `entropy.md`. Terms are in the SDK glossary (`docs/domains/glossary.md`).
-> Part of the [SDK ToDo](todo.md).
-
-## Decided since the proposals were written
-
-- **Blessings allowed at once is a variable**, default 1 (2026-12-09). It limits how many effects of the `blessing` effect group
-  can be active at the same time. It replaces the proposal's yes/no `group_conflict`. Still open: what happens when the limit is
-  reached and another blessing is applied (see S2).
-- **The Elder Isle rule is data, written as a forbid rule with wildcards** (2026-12-09; settles S1 in direction). A realm sphere
-  declares what it forbids through parameters, for example `forbid: { blessings: "*", ... }`, and can name exceptions. This is
-  Android's faithful rule (option A) expressed in content rather than code, and it works with the selector additions `except` and
-  `kinds` (S7), which are therefore kept. Each realm carries its own forbid list. Still open: the exact syntax, what a wildcard
-  ranges over (sources, kinds, tags) and the full list for the Isle.
-- **`clock_trust` is kept and used by the system** (2026-12-09; settles part of G6). The device clock is used anyway to work out the
-  time since the last run, and so how much `time_essence` the player is credited; `clock_trust` limits that credit when the device
-  clock cannot be trusted. Still open: the exact rule for a clock set backwards or far forwards, and whether it applies to every
-  game mode or only to ironman.
+> Status: decided (2026-12-10). Proposals live in the SDK repo under `docs/proposals/core/` (branch `docs/phase-3-decisions`):
+> `spheres-and-effects.md`, `game-clock.md`, `entropy.md` and the new `luck.md`; ADRs 0007-0010; content naming in
+> `docs/design/content-naming.md`. Terms are in the SDK glossary (`docs/domains/glossary.md`). Part of the [SDK ToDo](todo.md).
 
 ## Spheres and effects (`core/spheres-and-effects`)
 
-- **S1. Which Elder Isle rule?** (Direction decided 2026-12-09, see above: option A as data with a wildcard `forbid`; syntax and
-  full list are open.) Options: **A** faithful (the Isle denies exactly what Android skips: boosts, blessings, Goose
-  pet, prestige xp/yield, tool efficiency, ...; gear and combat terms keep applying), **B** tag-driven (content tags terms
-  `mainland_only`, the Isle denies the tag, untagged terms apply), **C** simple (the Isle denies every source except gear and sigils).
-  Recommendation: A for parity, B if mods should extend it. Side effect to know: gear and tool terms apply on the Isle today.
-- **S2. Limit reached: block or replace?** With the blessing limit at 1, applying a different blessing either is refused
-  (Android: `AlreadyActive`, `ChurchRepository.kt:110-111`) or replaces the oldest active one. Android only ever extends the same blessing.
-- **S3. Keep `allow` rules?** Under default-allow and deny-wins they never change an outcome; keep for traces and a later
-  default-deny sphere, or drop.
-- **S4. Pouch lock until settlement, potion removed at settlement instead of at session start.** Proposed addition; prevents counting
-  a potion twice. Confirm, and confirm the lock is an engine reason, not content.
-- **S5. Where does the save-signature demotion of tampered imported ironman saves live?** The Android wrapper, `import_android_export`, or nowhere.
-- **S6. `auto_use` needs combat-state Requirement leaves** (health percentage) that do not exist. Until then potions are used at the start in pouch order.
-- **S7. Proposed additions, keep / change / drop each** (`except` and `kinds` are kept, the Isle rule needs them): selector `except` and `kinds`; Requirement leaf `EffectActive`; extra actions
-  (`apply_effect`, `travel`, `unequip`, `use_item`, `edit_pouch`, `hire`, `change_race`); `modifier_source` on effects; modifier kind
-  `EffectDuration`; the names `SphereActivation` and `CalendarWindow` fields; effect `requires` with downgrade; `EffectRef::ActiveInGroup`;
-  widening `SkipReason` so an effect that denies a term can be named.
-- **S8. Ironman is wider than the glossary says.** Android also blocks buying, inn workers, the tower bonus, the seasonal XP boost,
-  the monument blessing boon, race change and the prestige point cap, keeps DEFENSE blessings and the Aether Hatchling pet, and
-  blocks every other pet. Decide which of these become Ironman rules and update the glossary entry.
+- **S1. Elder Isle rule:** option A (faithful), written as data. The `elder_isle` realm carries a **deny** (the only term; "forbid" is
+  not used) with a wildcard over modifier sources: keys are sources, `"*"` means every item of the source, `except` lists ids, `kinds`
+  narrows to modifier kinds. The list copies Android: 2x and post-prestige boosts, blessings (overridable), the Goose pet, pet boost and
+  drops, capes and heirlooms, prestige xp / yield / flow, tool efficiency and gem chance, mainland agility, floor and town duration, the
+  mainland quest hooks. Gear, the prestige combat bonus and combat pets keep applying (to verify against Android with the content).
+- **S2. Blessing limit:** a variable, default 1. At the limit a different blessing is **refused**; the refusal lists the active ones, a
+  client hook may ask the player, and the apply sent again with `replace: <id>` removes exactly that one. Automatic sources never
+  replace; the same blessing still extends. `group_conflict` is dropped.
+- **S3. Allow rules stay.** An allow is needed when someone other than the deny's author adds an exception (event over realm, item or
+  quest reward, mod, allow-list challenge mode). A deny is final unless `overridable: true`; an allow lifts only overridable denies.
+  Ironman denies are final.
+- **S4. Pouch lock until settlement**, potions removed at settlement; the lock is an engine reason. Confirmed.
+- **S5. Save integrity:** a module `integrity` in `if-core` (SDK ADR 0010) holds the signature check, the verdict
+  (`Verified | Unverified | Tampered`), the demotion and the clock checks; every ingress calls it. An unverifiable save imports without
+  Ironman, with a notice. `import_android_export` keeps its name (it does not exist in code yet). A module, not a crate, until it
+  needs its own dependencies.
+- **S6. `auto_use` interim** (potions at the start in pouch order until combat-state leaves exist): accepted.
+- **S7. Proposed additions:** all kept except `group_conflict`; the ranks of the `Sphere` and `Effect` modifier sources stay
+  provisional until `core/modifiers` settles them.
+- **S8. Ironman = Android**, in full. The glossary states the principle ("everything bought or granted rather than earned").
 
 ## Game clock and offline settlement (`core/game-clock`)
 
-- **G1. Does the base game keep working after the queue runs out (`continue_last`)?** Android stops. Faithful default is no, which
-  makes the `segmented` strategy do nothing for the base game; it also decides what `offline_cap` bounds.
-- **G2. Default `offline_cap` and `offline_efficiency`.** Android has no cap and 100%. Placeholders: 12 game hours, 100%.
-- **G3. Do resets and calendar event windows follow warp?** Proposed: resets run on the game clock and follow warp, calendar windows stay
-  on the wall calendar. The plan only decides that effect expiry uses game time.
-- **G4. Warp cost model** (time essence per game second, allowed multipliers, maximum duration) and the conversion rate of offline time
-  into `time_essence` for the `essence` strategy. Needs `core/currencies`.
-- **G5. Is a one-minute cycle acceptable** when Android frames are 1/60 of a session (40 to 60 seconds)?
-- **G6. Proposed additions, keep / change / drop each:** the Part A / Part B split of settlement; removing the queue drain and its
-  catch-up budget; `clock_trust` capping game time instead of refusing completion (**kept**, see above); a wall clock set backwards holds game time; the `hours`
-  form of content durations.
+- **G1. `continue_last`** defaults to false: the base game stops when the queue runs out.
+- **G2. Offline cap and efficiency:** `offline_cap` optional, unset. `offline_efficiency` is a base variable that the save's modifiers
+  raise or lower (above 100% too, never below 0); it applies to every strategy and to the `time_essence` credit. Order: time away ->
+  `clock_trust` -> cap -> efficiency -> payout or essence.
+- **G3. Clock kind per category:** daily quests, guild dailies, weekly quests, seasonal bounty refresh, bounty refill cooldown, daily
+  limits, purchase limits and event windows each have a variable `game` or `real`, default `real`, so the authors can test which mix an
+  idle game needs. A validation server is a real-time source behind the `Clock` port. A switch applies at the next refresh.
+- **G4. Warp values** (cost per game second, multiplier, offline-to-essence rate) start as `{ "var": "ticks_per_game_second" }`:
+  starting values, revisited after currencies and playtesting. No maximum duration.
+- **G5. One-minute cycle:** accepted.
+- **G6. Proposed additions:** all kept. The game clock always runs (monotonic while the app is open); the save stores the real time of the
+  previous and current save; a negative time away is zero and goes to `integrity`; a wake-up is handled like a load. `clock_trust` kept.
+  Still open: whether `clock_trust` applies to every game mode or only to Ironman, and the rule for a clock set far forwards.
 
-## Entropy, chances and luck (`core/entropy`)
+## Entropy, chances and luck (`core/entropy`, `core/luck`)
 
-- **E1. Exempt exact 0 and exact 1.0 chances (and weight 0) from entropy?** As written everything is blended, so at maximum entropy even
-  a guaranteed event is 50%. Alternatives: a content marker (`"fixed": true`) or a rule that 0 and 1 are exempt.
-- **E2. Is the rounding roll a chance?** `sigil_scaled_qty` and the fishing accumulator use a fractional roll to keep expected quantity
-  exact. Proposed: exempt from entropy, so quantities do not depend on it.
-- **E3. What is an extra outcome in an enemy spawn table?** A second enemy, or `luck_intervention: false` for spawn tables.
-- **E4. Does `curves.json` gain a `quadratic` form** for the default `max * e^2`? Edits `core/modifier-activation`. Interim: built-in integer formula.
-- **E5. Entropy and luck in closed-form settlement**: use the blended chances and add the expected extra outcome, or ignore both.
-- **E6. Day-seeded generation (daily quests, guild, mercenaries, inn): shared by all saves as in Android, or per save?** The proposal chooses per save.
-- **E7. Pet battle replays.** Imported battles with only a Kotlin seed cannot be replayed bit-identically; their stored frames still show.
-- **E8. Seeded streams** (master seed, `fork`, one stream per session and per day, stored `stream_counter`) are a proposed addition.
-- **E9. `encounter_rate`: drop the field or give it a use?** See the note below.
+- **E1.** Exact 0 and 1.0 chances and weight 0 are exempt from entropy, by rule.
+- **E2.** The rounding roll is exempt. A luck-driven bonus or loss on random loot is a separate roll (`core/luck`).
+- **E3.** "Luck intervention" is renamed **chaos intervention** and stays neutral. Spawn tables set it per table (`off` or `max_extra`);
+  an extra outcome is a **reinforcement** (fights next); an ambush needs multi-enemy combat and comes later. Chaos and luck
+  reinforcements share one cap.
+- **E4.** `curves.json` gains the `quadratic` form.
+- **E5.** Closed-form settlement uses expected values of entropy, luck and chaos intervention.
+- **E6.** Day seeds are per save, from a world seed the host may supply (with the day boundary) for a future server; the SDK does no
+  networking. Generated sets stay until their reset.
+- **E7.** Imported pet battles show their stored frames only (`replay: frames_only`).
+- **E8.** Seeded streams (master seed, `fork`, per session and per day, `stream_counter`): kept.
+- **E9.** `encounter_rate` is **removed** (no code reads it; it confuses). Todo in [Phase 3](todo/phase-3-core-state.md).
 
-### Note on `encounter_rate`
+### Luck (new proposal `core/luck`)
 
-Every dungeon, and the tower, carries `encounter_rate` (for example 0.24 for the Spider Den, 0.65 for the tower; 38 uses). It is
-parsed into `DungeonData.encounterRate` in Android and passed in by tests and by the tower, but **no simulator code reads it**: combat
-picks the next enemy from the weighted spawn list immediately (`CombatSimulator.kt:81-83,122`). Its name suggests "chance per minute
-that an enemy shows up, otherwise the player idles", which would make quiet dungeons slower. Options: drop it (and say so in the
-validator and docs), keep it as inert data for mods, or give it that meaning (a behaviour change, so a new proposal).
+- Luck and anti-luck belong to entities (the player, enemies; summed from gear, religion, blessings, effects, spheres) and territories
+  (dungeons, the tower, blessed areas). Territory modifiers name their target (itself, the player, enemies) and may have a condition.
+- Rolls compare two sides: spawn and reinforcements territory vs player; hit and crit attacker vs defender; drops player vs enemy;
+  gathering player vs place. `net = first - second`, each side and the net clamped by the variable `luck_max`.
+- `effective = net x antiluck_base ^ anti_luck` (base in [0, 1], anti-luck of both sides adds up, applied once).
+- A chance: `p' = p x (1 + effective / luck_max x strength)` per roll type, sign by whom the roll favours, 0 and 1.0 fixed, entropy first.
+- Random loot: after rounding, a luck roll adds or removes a share (up to all); never guaranteed drops, quest rewards or crafts.
+- Critical hits: `base x crit_multiplier + base x r x antiluck_factor`, `r` ranged by `|net|`; `crit_floor` is a bool (both designs are
+  valid; may be fixed to one later).
+- Switches: Cargo feature `luck` and a runtime variable; luck 0 draws no random numbers. Phase 3 only reserves the kinds and `favours`.
 
-## Questions asked and answers (2026-12-09)
+## Content conventions
 
-Asked after the Phase 3 proposals were reviewed; kept as a record of what was explained and decided.
+- **Naming** (SDK `docs/design/content-naming.md`): `snake_case` ids, keys and enum values; lists plural, single values singular; unit
+  and boolean suffixes; code names equal glossary terms.
+- **References:** variables may reference variables (no arithmetic, cycles rejected); ids are plain strings typed by their field,
+  `table:key` where a field can name several kinds.
 
-| # | Question | Answer |
+## Questions asked and answers
+
+| # | Question | Answer (date) |
 |---|---|---|
-| 1 | Blessing conflict (S2) | The number of blessings allowed at once is a configurable variable, default 1. Block-or-replace at the limit stays open. |
-| 2 | Elder Isle rule (S1): explain it | Explained options A, B and C. Decision: the rule is configured through params in the realm, for example `forbid: { blessings: "*", ... }`, working with the selector additions (`except`, `kinds`) for that realm. |
-| 3 | The proposed additions (S7, G6): explain them | Explained each. Decided one: `clock_trust` stays, because the device clock is used for the time since the last run and so for the `time_essence` credit. The others are still to be decided. |
-| 4 | Game clock questions (G1 to G5): explain more | Explained. Not decided yet. |
-| 5 | Save the open points | Saved in this file. |
-| 6 | What is `encounter_rate` for (E9) | Explained: declared and passed around in Android but read by no simulator code; options are drop, keep inert, or give it a use. Not decided yet. |
+| 1 | Blessing conflict (S2) | Limit is a variable, default 1 (2026-12-09); refuse at the limit, replace only by explicit choice (2026-12-10) |
+| 2 | Elder Isle rule (S1) | Data in the realm, wildcard deny over sources with `except` and `kinds` (2026-12-09/10) |
+| 3 | Proposed additions (S7, G6) | `clock_trust` kept (2026-12-09); all others kept except `group_conflict` (2026-12-10) |
+| 4 | Game clock (G1-G5) | See above (2026-12-10) |
+| 6 | `encounter_rate` (E9) | Removed (2026-12-10) |
+| Q1 | "forbid" or "deny" | Deny |
+| Q2 | Wildcard range | Keys are sources, `"*"` all items, `except`, `kinds`; no tags |
+| Q3 | Block or replace | Refuse, client hook, `replace: <id>` |
+| Q4 | Allow rules | Kept; allow lifts only `overridable` denies |
+| Q5-Q9, Q11, Q12, Q16 | Pouch lock, integrity, `auto_use`, Ironman, continue, cycle, exempt 0/1, pet replays | As recommended |
+| Q10 | Resets and events | Clock kind per category, default real |
+| Q13 | Rounding roll | Exempt; luck loot roll separate |
+| Q14 | Spawn tables and enemy luck | Reinforcement per table; luck by entity in `core/luck` |
+| Q15 | Day seeds | Per save, host may supply the world seed |
+| Q17 | `encounter_rate` | Remove |
+| Q18 | Offline efficiency | Base variable, per-save modifiable; cap unset |
+| Q19-Q27 | Luck | See *Luck* |
+| Q28 | Isle deny list | Copy Android |
+| Q29 | Additions | Keep all but `group_conflict` |
+| Q30 | Clock set backwards | Game clock always runs; save stamps; zero time away |
+| Q31, Q32 | Streams, `quadratic` | Keep |
+| Q33 | Warp values | Reference `ticks_per_game_second`, revisit later, no max duration |
+| Q34, Q35 | Naming, references | See *Content conventions* |
 
-## Documents to update once these are decided
+## Documents updated
 
-`docs/sdk/sessions-and-time.md`, `docs/sdk/state-model.md`, `docs/sdk/engine-api.md`, `docs/sdk/todo/phase-3-core-state.md`, the SDK
-`core/modifiers`, `core/modifier-activation`, `core/currencies`, `core/sockets-and-sigils` proposals and the glossary Ironman entry. Each
-proposal lists its own set under *Open questions*.
+SDK (branch `docs/phase-3-decisions`): glossary, the three proposals, `core/luck`, `core/modifier-activation`, ADRs 0007-0010,
+`docs/design/content-naming.md`. Desktop: `sessions-and-time.md`, `state-model.md`, `engine-api.md`, `persistence.md`,
+`todo/phase-3-core-state.md`. Still to update with their own work: `core/modifiers`, `core/currencies`, `core/sockets-and-sigils`
+(listed in each proposal's *Open questions*).
 
 ## Navigation
 

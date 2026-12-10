@@ -69,8 +69,8 @@ status = "draft"
 
 [[documents]]
 path = "open-decisions.md"
-title = "Open decisions before Phase 3"
-summary = "Questions the authors still decide from the Phase 3 proposals (Elder Isle rule, blessing limit, game clock defaults, entropy details), with recommendations."
+title = "Decisions before Phase 3"
+summary = "The questions of the Phase 3 proposals and the authors' answers (Elder Isle rule, blessing limit, clocks, offline settlement, entropy, luck, naming)."
 status = "draft"
 
 [[folders]]

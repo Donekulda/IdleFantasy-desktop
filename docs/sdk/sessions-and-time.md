@@ -77,7 +77,7 @@ advance(now):
 ```
 
 - It is **idempotent and monotone**: calling it twice with the same clock changes nothing the second time; a
-  clock moving backwards never un-completes anything (see clock trust below).
+  clock moving backwards never un-completes anything and gives zero time away (decided 2026-12-10, see below).
 - It is **cheap when idle**, so a client can call it every frame (`Update`) or only when `next_wakeup()` passes.
 - Offline catch-up is just `advance` after a long gap: the queue drains as far as real time allows, exactly like
   `recoverActiveSession` / `completeOverdueSessions` today, without any platform boot hook.
@@ -87,24 +87,33 @@ advance(now):
 
 ## Game clock and offline settlement (decided 2026-12-08)
 
-Design to come in the SDK proposal `core/game-clock`; terms in the [SDK glossary](../../sdk/docs/domains/glossary.md).
+Design in the SDK proposal `core/game-clock` (open points decided 2026-12-10); terms in the [SDK glossary](../../sdk/docs/domains/glossary.md).
 Once built, this replaces the queue-only offline catch-up described above.
 
 - **Game clock.** Game time is a `u64` count of ticks. `ticks_per_game_second` is a variable (default 10) fixed per save;
-  content writes durations in game seconds or minutes, never in ticks. The `Clock` port still supplies wall time; a
-  **heartbeat** turns it into ticks at a rate, from an anchor stored in the save. Ticks only move forward.
+  content writes durations in game seconds, minutes or hours, never in ticks. The `Clock` port still supplies wall time; a
+  **heartbeat** turns it into ticks at a rate, from an anchor stored in the save. Ticks only move forward, and the game
+  clock **always runs**: while the app is open it follows the monotonic clock. Real time is used only for the save stamps
+  (the real time of the previous and of the current save), for resets and windows whose category is `real`, and for time
+  away at load and at wake-up (phones may pause the monotonic clock in sleep, so a wake-up is treated like a load). A
+  real time earlier than the last save gives zero time away and is reported to the SDK `integrity` module.
 - **Cycles.** Scheduled work (expiries, charges, resets) happens at cycle boundaries (cycle length a variable, default one
   game minute, aligned with the session frames), so it can be up to one cycle late, never early.
 - **No loop.** The heartbeat is a rate, not a timer: `advance` jumps to the next cycle that has work, and `next_wakeup()`
-  reports it. A **warp** multiplies the rate, so sessions, effects and resets all speed up together.
+  reports it. A **warp** multiplies the rate, so sessions, effects and charges speed up together; resets only
+  when their category is set to `game`. Warp values (cost, multiplier, offline-to-essence rate) start as references to
+  `ticks_per_game_second`, to be revisited after currencies and playtesting; there is no maximum duration.
 - **Offline settlement** is a game rule, set by a trait on a game-mode sphere (chosen at save creation, or the base
   default). Strategies, built in this order:
   1. `segmented`: the offline span is cut where the active set changes (an effect ends, an event starts), each segment is
-     computed in closed form with the rates of its start, and the result is reduced by `offline_efficiency` (a variable,
-     raised by the `OfflineEfficiency` modifier).
-  2. `simulate`: the same segments with a stochastic draw per segment and no reduction.
+     computed in closed form with the rates of its start (expected values of entropy, luck and chaos intervention).
+  2. `simulate`: the same segments with a stochastic draw per segment.
   3. `essence`: offline time becomes `time_essence`, spent on warps.
-- **Offline cap.** `offline_cap` is a content variable (overridable by layers) that the `OfflineCap` modifier can raise.
+- **The base game stops when the queue runs out** (`continue_last: false`, as Android); modes and mods may continue.
+- **Offline efficiency** (every strategy): the authors' variable is the base (default 1.0), the save's own `OfflineEfficiency`
+  modifiers raise or lower it, above 1.0 too, never below 0. Order: time away, then the `clock_trust` limit, then the cap,
+  then the efficiency, then payout or `time_essence`.
+- **Offline cap.** `offline_cap` is an optional content variable, unset by default (no cap, as Android).
 - A session uses the effects active at its start, like `level_at_start`.
 
 ## Time and resets
@@ -115,6 +124,11 @@ Once built, this replaces the queue-only offline catch-up described above.
   so a timezone change or DST jump cannot cause an early or instant reset. Weekly reset is Monday at the reset hour.
 - Calendar-driven content (`SeasonalCalendar`, seasonal events) is computed from the same port; the content
   tables define event windows in month/day terms.
+- **Clock kind per category** (decided 2026-12-10): daily quests, guild dailies, weekly quests, the seasonal bounty refresh,
+  the bounty refill cooldown, daily limits, purchase limits and event windows each have a content variable `game` or `real`,
+  default `real` (Android). Activity (sessions, effects, charges, quest progress) always uses game time. The switch lets the
+  authors test whether an idle game should require daily visits. A validation server is a real-time source behind the
+  `Clock` port, not a third kind. A changed switch applies at the next refresh.
 
 ## Clock trust (ironman)
 

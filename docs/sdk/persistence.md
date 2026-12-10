@@ -75,7 +75,10 @@ pub struct ImportedSave { pub state: GameState, pub ui_prefs: LegacyUiPrefs, pub
   Android adopts the SDK ([roadmap](roadmap.md)).
 - Ironman `sig`: Android signs with an HMAC key shipped in an open-source app, i.e. deterrence only. The SDK
   verifies the Android signature on import to preserve ironman status, and signs its own snapshots with the same
-  scheme; the key is a constant in `if-save` and the limitation is documented rather than hidden.
+  scheme; the key is a constant and the limitation is documented rather than hidden. Decided 2026-12-10 (SDK ADR 0010):
+  every check that judges a save lives in the `integrity` module of `if-core` (signature, verdict `Verified | Unverified |
+  Tampered`, demotion, clock checks), called by every ingress (native load, Android import, later server sync). A save that
+  cannot be verified imports, but without ironman, and with a notice.
 
 ### Save slots
 

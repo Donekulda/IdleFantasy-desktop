@@ -1,1 +1,1 @@
-.agents/agents/architect.md
+../../.agents/agents/architect.md

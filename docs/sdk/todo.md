@@ -79,11 +79,16 @@ Prerequisites (decided 2026-12-08 while grilling the Phase 0-2 open questions; o
 4. SDK ADRs 0007-0010 from those proposals. Their open questions were decided on 2026-12-10
    ([decisions before Phase 3](open-decisions.md)). The spheres and effects code then lands inside Phase 3.
 
-- [ ] `Clock` and `Rng` ports; a fake clock and a seeded RNG for tests.
-- [ ] Error type and result conventions from the [engine API](engine-api.md).
-- [ ] `GameState` core: skills, inventory, equipment, coins (see [state model](state-model.md)).
-- [ ] Inventory operations (add, remove, stack limits) with invariants.
-- [ ] Property tests: inventory never negative, equipment slot rules, state clones are independent.
+- [x] `Clock` and `Rng` ports; a fake clock and a seeded RNG for tests.
+- [x] Error type and result conventions from the [engine API](engine-api.md).
+- [x] `GameState` core: skills, inventory, equipment, coins (see [state model](state-model.md)).
+- [x] Inventory operations (add, remove, stack limits) with invariants.
+- [x] Property tests: inventory never negative, equipment slot rules, state clones are independent.
+- [ ] Desktop test bed: [plan](../client/sdk-testbed.md), [todo](todo/phase-3-core-state.md#desktop). Phase 3 is the first phase with one.
+
+The effects, spheres and pouch data are tracked apart: [active set content](todo/active-set-content.md).
+
+The code is on SDK branches that await merging; what is left per item is in the [detailed list](todo/phase-3-core-state.md).
 
 Gate: property tests green; no use of wall clock or global RNG (enforced by a lint or grep check in CI).
 

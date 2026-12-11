@@ -30,6 +30,12 @@ summary = "The building blocks shared by the simulators and the engine."
 status  = "draft"
 
 [[documents]]
+path    = "active-set-content.md"
+title   = "Active set content"
+summary = "The effects, spheres and pouch data still missing on top of the active set code."
+status  = "draft"
+
+[[documents]]
 path    = "phase-4-simulators.md"
 title   = "Phase 4 - Simulators (statistical parity)"
 summary = "The stochastic core, one simulator at a time, each testable on its own. Easiest first."

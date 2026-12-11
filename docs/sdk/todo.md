@@ -86,6 +86,8 @@ Prerequisites (decided 2026-12-08 while grilling the Phase 0-2 open questions; o
 - [x] Property tests: inventory never negative, equipment slot rules, state clones are independent.
 - [ ] Desktop test bed: [plan](../client/sdk-testbed.md), [todo](todo/phase-3-core-state.md#desktop). Phase 3 is the first phase with one.
 
+The effects, spheres and pouch data are tracked apart: [active set content](todo/active-set-content.md).
+
 The code is on SDK branches that await merging; what is left per item is in the [detailed list](todo/phase-3-core-state.md).
 
 Gate: property tests green; no use of wall clock or global RNG (enforced by a lint or grep check in CI).

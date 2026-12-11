@@ -22,16 +22,16 @@ The building blocks shared by the simulators and the engine.
   minute), a heartbeat rate with a stored anchor, warp; scheduled work jumps from cycle to cycle, never loops. The game
   clock always runs (monotonic while open); `SaveStamps` (previous and current save) give time away at load and wake-up; a
   negative gap is zero and goes to `integrity`.
-- [~] Clock kind variables per category (daily quests, guild dailies, weekly quests, bounty refresh, bounty refill, daily
+- [x] Clock kind variables per category (daily quests, guild dailies, weekly quests, bounty refresh, bounty refill, daily
   limits, purchase limits, event windows), default `real`; offline efficiency as a base variable plus the save's modifiers;
-  `offline_cap` unset by default; `continue_last: false`.
-  *Left:* content cannot set clock kinds (variables hold numbers only); settlement does not read the offline settings yet.
+  `offline_cap` unset by default; `continue_last: false`. Settlement, which reads the offline settings, is Phase 5.
 - [x] `Rng` trait with a seeded implementation; a way to fork independent streams per session and per day; day streams
   fork from a world seed (the save's own unless the host supplies one).
-- [~] Chance helpers on `Rng`: chances as unsigned integers on `chance_scale` (default 10 000, fixed per save; content
-  floats 0.0-1.0 converted at load), the entropy blend (`p' = p + (0.5 - p) e`, weights toward the mean; exact 0, 1.0, weight 0 and the rounding roll exempt) and
+- [~] Chance helpers on `Rng`: chances as unsigned integers on `chance_scale` (default 10 000, fixed per save), the entropy
+  blend (`p' = p + (0.5 - p) e`, weights toward the mean; exact 0, 1.0, weight 0 and the rounding roll exempt) and
   chaos intervention on weighted tables (curve of entropy, exclusive groups, set per table; extra spawns are reinforcements).
-  *Left:* content chance fields stay floats and are converted by the caller; no `chaos_intervention` or `exclusive` fields in content.
+  *Left, with the first simulators:* content chance fields stay floats and are converted with the save's scale when a table
+  is built (the scale is per save, so not at load); no `chaos_intervention` or `exclusive` fields in content.
 - [x] Statistical test of `sigil_scaled_qty` (port of the 100,000-draw case of `SigilScaledQtyTest`: extra rate in 0.14..0.16 for `(1, 1.15)`), once the seeded `Rng` exists; the deterministic cases are already in `if-core/tests/sigil_scaled_qty.rs`.
 - [~] Error and result conventions from the [engine API](../engine-api.md).
   *Left:* the `log` facade is used only by `integrity`.
@@ -43,18 +43,23 @@ The building blocks shared by the simulators and the engine.
 ## State
 
 - [x] `GameState` core: skills (xp, level), inventory, equipment, coins; typed IDs (ADR 0006).
-- [~] Active set: the spheres (game mode, realm, events) and effects the player is in, with start, end
+- [x] Active set: the spheres (game mode, realm, events) and effects the player is in, with start, end
   (`At` game time, `SessionEnd`, `Charges`) and parameter; replaces the ironman flag, the realm flag, the blessing and
-  XP boost expiries.
-  *Left:* no calendar windows, upgrade chains or effect requirements; `effects.json` is empty and there is no `ironman` sphere.
-- [~] Pouch: an equipped container item whose potions are the only ones usable in combat; locked from the start of a combat
-  session until it settles, potions removed at settlement.
-  *Left:* one fixed slot, no pouch item and no `fail_chance`.
+  XP boost expiries. The data is tracked in [active set content](active-set-content.md).
+- [x] Pouch: the only potions usable in combat; locked from the start of a combat session until it settles, potions
+  removed at settlement; `pouch_slots` and `pouch_stack` variables. The pouch item and `fail_chance` are in
+  [active set content](active-set-content.md).
 - [x] Blessing limit as a variable (default 1): at the limit a different blessing is refused; `replace` names the one to remove.
 - [x] Policy: deny rules with `overridable`, allow rules lifting only overridable denies, wildcard deny over modifier sources
   with `except` and `kinds` (the Elder Isle list copies Android).
-- [x] Inventory operations: add, remove, stack limits, capacity, with invariant checks.
+- [x] Inventory operations: add, remove, stack limits, capacity, with invariant checks (`inventory_slots`, `max_stack`).
 - [x] Equipment slot rules and requirement checks (level, skill).
+
+## Configuration
+
+- [x] `variables.json` split into `int`, `float`, `bool` and `string` blocks.
+- [x] Anti-cheat switches: `anticheat_enabled`, `clock_trust_enabled`, `clock_skew_tolerance_seconds`. This answers for
+  now that clock trust is configurable for every game mode; the far-forward clock rule is still open.
 
 ## Content clean-up
 

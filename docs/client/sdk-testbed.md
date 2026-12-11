@@ -32,6 +32,9 @@ A `PlayerState` resource wraps the SDK `GameState` and replaces the matching `Mo
 | Policy | which modifier sources a realm denies (Elder Isle) | `active::Policy` |
 | Pouch | load potions, start and settle a combat | `pouch_put`, `begin_combat`, `settle_combat` |
 
+The limits (`inventory_slots`, `max_stack`, `pouch_slots`, `pouch_stack`), the clock kinds and the anti-cheat
+switches are variables, so a test mod's `variables.json` changes them.
+
 The shipped `effects.json` is empty, so the active-set panel needs a test mod with effects in the group `blessing`.
 
 ## Checks by hand

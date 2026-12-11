@@ -44,7 +44,8 @@ The questions the authors had to decide from the three Phase 3 design proposals,
 - **G5. One-minute cycle:** accepted.
 - **G6. Proposed additions:** all kept. The game clock always runs (monotonic while the app is open); the save stores the real time of the
   previous and current save; a negative time away is zero and goes to `integrity`; a wake-up is handled like a load. `clock_trust` kept.
-  Still open: whether `clock_trust` applies to every game mode or only to Ironman, and the rule for a clock set far forwards.
+  Decided 2026-12-11: `clock_trust` is a switchable anti-cheat check (`anticheat_enabled`, `clock_trust_enabled`) for
+  every game mode. Still open: the rule for a clock set far forwards.
 
 ## Entropy, chances and luck (`core/entropy`, `core/luck`)
 

@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit configuration. Overview: docs/process/code-review.md
+# Inherits the shared base (organization settings); the SDK repository uses the same settings.
+inheritance: true
+language: en-US
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  sequence_diagrams: false
+  collapse_walkthrough: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - ".*"
+
+  pre_merge_checks:
+    title:
+      mode: warning
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+
+  path_filters:
+    - "!target/**"
+    - "!Cargo.lock"
+    - "!sdk/**"
+    - "!inspiration/**"
+
+  path_instructions:
+    - path: "docs/**/*.md"
+      instructions: >-
+        Every .md under docs/ must be listed in the index.toml of its folder.
+    - path: "src/**"
+      instructions: >-
+        The Bevy client only presents state; game rules live in the SDK. Flag rules or balance numbers
+        implemented here instead of in the SDK. Player-facing text belongs in localization tables.
+
+chat:
+  auto_reply: true

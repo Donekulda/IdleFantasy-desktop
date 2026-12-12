@@ -42,3 +42,9 @@ path = "mcp-servers.md"
 title = "MCP servers"
 summary = "Project MCP servers in .mcp.json (Context7, GitHub), their keys and how to load them."
 status = "draft"
+
+[[documents]]
+path = "code-review.md"
+title = "Code review with CodeRabbit"
+summary = "How CodeRabbit is configured for the desktop client, how it inherits the shared base and how to read it as a progress tracker."
+status = "draft"

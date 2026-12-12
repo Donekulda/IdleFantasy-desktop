@@ -4,7 +4,7 @@
 
 use bevy::prelude::*;
 use sdk::Content;
-use sdk::content::{Requirement, RequirementState, Table};
+use sdk::content::{GuildId, Requirement, RequirementState, SkillId, Table};
 use sdk::skills::prestige::points_for_xp;
 use sdk::skills::xp::{level_for_xp, next_level_threshold, progress_fraction};
 
@@ -81,11 +81,11 @@ impl ActivityView {
 pub struct PlayerLevels<'a>(pub &'a MockGame);
 
 impl RequirementState for PlayerLevels<'_> {
-    fn skill_level(&self, skill: &str) -> u32 {
+    fn skill_level(&self, skill: &SkillId) -> u32 {
         self.0
             .skills
             .iter()
-            .find(|s| s.name.eq_ignore_ascii_case(skill))
+            .find(|s| s.name.eq_ignore_ascii_case(skill.as_str()))
             .map_or(1, SkillView::level)
     }
     fn total_level(&self) -> u32 {
@@ -94,7 +94,7 @@ impl RequirementState for PlayerLevels<'_> {
     fn combat_level(&self) -> u32 {
         self.0.player.combat_level
     }
-    fn guild_level(&self, _guild: &str) -> u32 {
+    fn guild_level(&self, _guild: &GuildId) -> u32 {
         0
     }
     fn has_flag(&self, _flag: &str) -> bool {
@@ -115,11 +115,13 @@ fn unmet(r: &Requirement, state: &PlayerLevels, out: &mut Vec<String>) {
     }
     match r {
         Requirement::And(list) => list.iter().for_each(|r| unmet(r, state, out)),
-        Requirement::SkillLevel { skill, level } => out.push(format!("{} {level}", title(skill))),
+        Requirement::SkillLevel { skill, level } => {
+            out.push(format!("{} {level}", title(skill.as_str())))
+        }
         Requirement::TotalLevel(n) => out.push(format!("Total level {n}")),
         Requirement::CombatLevel(n) => out.push(format!("Combat {n}")),
         Requirement::GuildLevel { guild, level } => {
-            out.push(format!("{} guild {level}", title(guild)))
+            out.push(format!("{} guild {level}", title(guild.as_str())))
         }
         Requirement::Badges(n) => out.push(format!("{n} badges")),
         Requirement::Flag(flag) => out.push(title(flag)),

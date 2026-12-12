@@ -3263,6 +3263,11 @@ name = "if-core"
 version = "0.1.0"
 dependencies = [
  "if-content",
+ "log",
+ "rand_core",
+ "rand_pcg",
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -4687,6 +4692,15 @@ checksum = "4d431c2703ccf129de4d45253c03f49ebb22b97d6ad79ee3ecfc7e3f4862c1d8"
 dependencies = [
  "num-traits",
  "rand",
+]
+
+[[package]]
+name = "rand_pcg"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eb95882a1e14462c69aea9984bb261293ccfe6022ef8de0eda18bd5afb0052df"
+dependencies = [
+ "rand_core",
 ]
 
 [[package]]

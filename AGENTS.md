@@ -43,6 +43,8 @@ Instructions for AI coding agents (and humans) working in this repository.
   and merged on its own.
 - Commit on the branch as usual; publishing (`git push`) and opening the pull request are hand-offs to the
   user (see Guardrails). Tell them the branch name and what the pull request should contain.
+- Behaviour-preserving cleanup uses `simplify/<topic>` branches and follows
+  [code simplification](docs/process/simplification.md); SDK todos it finds go into `docs/sdk/todo/`.
 - After a solved, verified problem, offer once to invoke the `ce-compound` skill at the completion checkpoint when the work corrected a wrong belief about how something behaves: an approach that failed, a review finding that exposed a real defect, or an assumption, document, or first diagnosis that turned out wrong. A naming, style, or preference change does not count. Work that went as first planned does not need the offer. Do not judge whether the lesson deserves a document: `ce-compound` decides whether it qualifies and what holds it (a test, a lint rule, a coding standard, or a learning), and writes nothing when nothing qualifies. Offer at the checkpoint so what it writes can ship in the PR that produced it, and only where the repository treats captured learnings as tracked, committed knowledge.
 
 ## Guardrails

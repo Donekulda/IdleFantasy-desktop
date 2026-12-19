@@ -57,8 +57,10 @@ views in Phase 5. The generic list `ViewQuery` and the quote flow are recorded i
   the action `apply_modifier` by source and tag. Timed bonuses (XP boost, blessings, potions) become **effects**. See the
   [SDK glossary](../../../sdk/docs/domains/glossary.md) and the [Phase 3 prerequisites](../todo.md#phase-3---core-ports-and-state-primitives).
 
-Still open, on purpose: the provisional modifier ranks (`Owned` 55, `Exists` 60, `Sigil` 45, `Pet` 35), settled when the
-activation and sockets proposals are built.
+Still open, on purpose: the provisional modifier ranks, settled when the activation and sockets proposals are built.
+In code (`if-core/src/modifiers/stack.rs`): `Pet` 35, `Sphere` 60, `Effect` 70. Proposed, not built yet: `Owned` 55,
+`Exists` 60 and `Sigil` 45 (`sdk/docs/proposals/core/modifier-activation.md`). **Open question:** the proposed `Exists` 60
+collides with the built `Sphere` 60; one of them moves before activation is built.
 
 ## Navigation
 

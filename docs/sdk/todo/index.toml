@@ -64,3 +64,9 @@ path    = "phase-8-bindings-pilot.md"
 title   = "Phase 8 - Bindings and Android pilot"
 summary = "The Android app runs on SDK simulators."
 status  = "draft"
+
+[[documents]]
+path    = "maintenance.md"
+title   = "Maintenance and cross-cutting work"
+summary = "Defects found while simplifying, the load-validation decision, docs unification and tooling."
+status  = "draft"

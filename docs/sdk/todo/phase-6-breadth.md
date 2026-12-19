@@ -29,6 +29,9 @@ The rest of the game. Each domain starts with an audit of its Android ViewModel 
 ## Social and world
 
 - [ ] Guilds (`GuildRepository`, hall, detail).
+- [ ] Requirement state for guilds, entries and badges: `GameState`'s `RequirementState::guild_level`, `has_entry` and
+  `badges` return 0 or false today, so content gated on them stays locked (`if-core/src/state/mod.rs`;
+  `sdk/docs/domains/state/rules.md`).
 - [ ] Town and housing (`TownRepository`, `HouseRepository`); ports `HouseBillTest`, `TownRepositoryDiscountTest`.
 - [ ] Church, bone altar, slayer, blessings, monument; ports `IsleChurchCollectTest`, `AltarRecentActivityFlowTest`, `SlayerShopLabelsTest`.
 - [ ] Farming (`FarmingRepository`).
@@ -40,10 +43,17 @@ The rest of the game. Each domain starts with an audit of its Android ViewModel 
 ## Prestige flow
 
 - [ ] Reset flow, heirlooms and prestige paths on top of the Phase 2 maths; `PrestigeViewModel` audit.
+- [ ] Push prestige-boost terms into the modifier stack: `ModifierSource::Prestige` has a rank, but `PrestigeBoosts`
+  produces no terms (`sdk/docs/domains/prestige/rules.md`; proposal `core/modifiers`, decision log "the sources").
+- [ ] Settle the specs (base, bounds) of the modifier kinds `bonus_roll` and `blessing_duration`, marked provisional in
+  `if-core/src/modifiers/kind.rs`, when the prestige and blessing sources are wired (proposal `core/modifiers`).
 
 ## Events and Elder Isle
 
 - [ ] Seasonal events and calendar (`SeasonalCalendarTest`); decide built-in vs content-driven (open question 5).
+- [ ] An "owns every item of a group" requirement for the Android ownership groups: the 8 Elder pieces unlock the Last
+  Elder boss and quest IV.2; the Coastal and Grove armours complete quests (Android `ElderQuests.kt`,
+  `CombatViewModel.kt`). It is a requirement, separate from equipment sets, which count worn pieces.
 - [ ] Elder Isle quests, skills and dungeons; ports `ElderQuestsProgressTest`, `ElderDungeonLevelsTest`, `ElderXpPredictionTest`, `IsleDirectCombatDurationTest`.
 
 ## Per domain, always

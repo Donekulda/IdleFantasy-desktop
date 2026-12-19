@@ -32,6 +32,12 @@ summary = "How to add a document or folder and its index.toml entry."
 status = "planned"
 
 [[documents]]
+path = "simplification.md"
+title = "Code simplification"
+summary = "Desktop side of the SDK simplification process: where its todos go and when the submodule is bumped."
+status = "draft"
+
+[[documents]]
 path = "testing.md"
 title = "Testing"
 summary = "SDK tests and headless tests of Bevy systems."

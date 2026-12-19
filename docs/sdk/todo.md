@@ -6,6 +6,7 @@ verified by tests, so the SDK is testable at each step.
 > Status: draft. Refines the phases of the [roadmap](roadmap.md); paths are relative to the `sdk/` submodule.
 
 Each phase has its own detailed list in [`todo/`](todo/index.toml).
+Work that belongs to no phase (defects, docs structure, tooling) is in [maintenance](todo/maintenance.md).
 
 ## Rules for every phase
 

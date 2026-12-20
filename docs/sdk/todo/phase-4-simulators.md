@@ -31,6 +31,9 @@ The stochastic core, one simulator at a time, each testable on its own. Easiest 
 ## Combat (largest risk; keep Kotlin tests as the specification)
 
 - [ ] Step 1: hit tables, max hit, double hit and second chance; hand-computed unit tests.
+- [ ] Read the modifier kinds `damage_dealt`, `damage_taken` and `combat_stat` from the modifier stack. Content accepts and
+  validates them today, but no rule reads them (`if-content/src/schema/modifiers.rs`; ADR 0003; SDK design
+  `equipment-modifiers-and-sets.md`).
 - [ ] Step 2: food selection and reservation; ports `FoodReservationTest`, `BacklogFoodReservationTest`.
 - [ ] Step 3: ammo tiers and rune chains; port `BossRuneChainTest`, `DungeonRuneCollectTest`.
 - [ ] Step 4: dungeon, boss and raid flows incl. enemy carry-over between frames; ports `CombatSimulatorTest`, `BossDeathDiedFlagTest`, `BossEnemyKeyCollisionTest`.
@@ -38,6 +41,15 @@ The stochastic core, one simulator at a time, each testable on its own. Easiest 
 ## Pets
 
 - [ ] `PetBattle`; ports `PetBattleTest`, `PetBattleReplayTest`.
+
+## Chances and loot
+
+- [ ] Resolve the modifier kinds `entropy` and `chaos_intervention` from the stack into the roll's entropy and the chaos
+  chance. Their specs exist (`if-core/src/modifiers/kind.rs`), but `Rolls::new` takes entropy from its caller and
+  `ChanceVars` reads only the variable (SDK ADR 0009; proposal `core/entropy`).
+- [ ] Route `sigil_scaled_qty` through the rounding roll `Rolls::fraction` and drop its `f64` `u` parameter when the
+  skill simulator settles loot (`if-core/src/economy/sigil.rs`; ADR 0009; proposal `core/entropy`). Today only tests
+  call it, with a hand-built float.
 
 ## Cross-cutting tests
 

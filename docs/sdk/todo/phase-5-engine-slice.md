@@ -23,6 +23,12 @@ The first playable loop (mining), driven by the desktop client.
 - [ ] Scenario tests with `FakeClock`: offline 10 h, clock moved backwards, DST jump, timezone change before a daily reset.
 - [ ] Port `SessionClockTrustTest` and `OfflineCatchUpMutexTest` (ironman clock trust).
 
+## Integrity
+
+- [ ] Route the save-integrity signal into the load verdict: `integrity::clock_signal` and `Verdict` exist, but nothing
+  calls them, and no rule says how a signal changes the verdict or reaches the player (SDK ADR 0010, which planned the
+  backward-clock routing for Phase 3).
+
 ## Snapshot v1
 
 - [ ] Serialize and restore `GameState` plus active session; decide the binary format and compression (open question 4).

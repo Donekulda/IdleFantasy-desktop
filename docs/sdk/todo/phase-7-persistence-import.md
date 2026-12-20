@@ -23,6 +23,8 @@ Players can move a character from the Android app.
 
 - [ ] `import_android_export` that maps an Android export to `GameState`, with a warnings list.
 - [ ] Ironman signature handling.
+- [ ] Legacy prestige migration: grant `LEGACY_POINTS_PER_LEVEL` (3) per legacy prestige level, as Android v1.14.0 does
+  (`if-core/src/skills/prestige.rs`; proposal `prestige/prestige-points`).
 - [ ] Golden Android export fixtures (real saves, anonymised).
 
 ## Robustness

@@ -1,9 +1,9 @@
-//! Game content from the SDK: the embedded base layer plus the player's mods (ADR 0002 in the SDK).
+//! Game content from the SDK: the embedded base pack plus the player's mod packs (ADR 0011 in the SDK).
 //!
 //! Mods live in `mods/` next to the working directory (override with `IDLE_FANTASY_MODS`). Each mod is a
-//! directory laid out like `sdk/content`, possibly partial. Only the mods listed in `mods/load_order.txt`
-//! are loaded, one directory name per line, in that order; the later layer wins. File access lives here
-//! because the SDK is IO-free: the client hands it a [`ContentSource`] per layer.
+//! content pack: a folder with a `content.index.toml` and its data under `data/<namespace>/<table>/`. Only the
+//! mods listed in `mods/load_order.txt` are loaded, one folder name per line, in that order; the later pack
+//! wins. File access lives here because the SDK is IO-free: the client hands it a [`ContentSource`] per pack.
 
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
@@ -55,15 +55,12 @@ pub fn load(mods_dir: &Path) -> GameContent {
     };
     let content = CONTENT.get_or_init(|| content);
     let report = content.validate();
-    let layers: Vec<&str> = content.layers().iter().map(|l| l.name.as_str()).collect();
-    let version = content
-        .content_version()
-        .map_or_else(|| "?".to_owned(), |v| v.to_string());
     notices.insert(
         0,
         format!(
-            "Content v{version}: {} | {} errors, {} warnings",
-            layers.join(" + "),
+            "Content v{}: {} | {} errors, {} warnings",
+            base_version(content),
+            pack_ids(content, " + "),
             report.errors.len(),
             report.warnings.len()
         ),
@@ -155,6 +152,17 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<String>) -> std::io::Result<()> 
     Ok(())
 }
 
+/// The version of the base pack (the first one loaded), or `?` when no pack was loaded.
+pub fn base_version(content: &Content) -> &str {
+    content.packs().first().map_or("?", |p| p.version.as_str())
+}
+
+/// The ids of the loaded packs in load order, base first, joined by `sep`.
+pub fn pack_ids(content: &Content, sep: &str) -> String {
+    let ids: Vec<&str> = content.packs().iter().map(|p| p.id.as_str()).collect();
+    ids.join(sep)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,20 +195,31 @@ mod tests {
         assert_eq!(ModDir(dir).read("nope.json"), Err(SourceError::Missing));
     }
 
+    /// Writes the pack index of a mod named `id` under `dir/id`.
+    fn mod_pack(dir: &Path, id: &str) {
+        std::fs::create_dir_all(dir.join(id)).unwrap();
+        std::fs::write(
+            dir.join(id).join("content.index.toml"),
+            format!("id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\nkind = \"mod\"\nformat = {{ min = 1, max = 1 }}\n"),
+        )
+        .unwrap();
+    }
+
     #[test]
     fn listed_mod_overrides_the_base() {
         let dir = scratch("override");
-        std::fs::create_dir_all(dir.join("cheap_copper")).unwrap();
+        mod_pack(&dir, "cheap_copper");
+        std::fs::create_dir_all(dir.join("cheap_copper/data/example/ores")).unwrap();
         std::fs::write(dir.join(LOAD_ORDER), "cheap_copper\nnot_there\n").unwrap();
         std::fs::write(
-            dir.join("cheap_copper/ores.json"),
+            dir.join("cheap_copper/data/example/ores/ores.json"),
             r#"{ "copper_ore": { "display_name": "Copper Ore", "level_required": 5,
                  "xp_per_ore": 99, "time_per_ore": 1 } }"#,
         )
         .unwrap();
         let (content, notices) = load_with_mods(&dir).unwrap();
         assert_eq!(content.ores["copper_ore"].xp_per_ore, 99);
-        assert_eq!(content.layers().len(), 2);
+        assert_eq!(content.packs().len(), 2);
         assert!(notices[0].contains("not_there"));
         assert!(content.validate().is_ok());
     }
@@ -208,12 +227,13 @@ mod tests {
     #[test]
     fn broken_mod_is_reported_with_its_layer() {
         let dir = scratch("broken");
-        std::fs::create_dir_all(dir.join("bad")).unwrap();
+        mod_pack(&dir, "bad");
+        std::fs::create_dir_all(dir.join("bad/data/bad/unknown_table")).unwrap();
         std::fs::write(dir.join(LOAD_ORDER), "bad").unwrap();
-        std::fs::write(dir.join("bad/unknown_table.json"), "{}").unwrap();
+        std::fs::write(dir.join("bad/data/bad/unknown_table/x.json"), "{}").unwrap();
         let message = load_with_mods(&dir).unwrap_err();
         assert!(
-            message.contains("bad") && message.contains("unknown_table.json"),
+            message.contains("bad") && message.contains("unknown_table"),
             "{message}"
         );
     }

@@ -2,23 +2,24 @@
 
 > Status: implemented for the skills screen; the rest of the UI is still mocked.
 
-The client loads the game content through the SDK (`sdk::Content`, ADR 0002 in the SDK repository) when the
+The client loads the game content through the SDK (`sdk::Content`, ADRs 0002 and 0011 in the SDK repository) when the
 app starts (`src/content.rs`, `ContentPlugin`):
 
-1. The SDK base layer (embedded in the binary) is always first.
+1. The SDK base pack (`example`, embedded in the binary) is always first.
 2. Mods follow, in the order of `mods/load_order.txt`: one mod directory name per line; blank lines and
-   `# comments` are skipped. Directories that are not listed are not loaded. The later layer wins.
-3. The merged content is validated; the result (layers, error and warning counts) goes to the log, the event
-   log and the status bar (`content v1 base+my_mod`).
+   `# comments` are skipped. Directories that are not listed are not loaded. The later pack wins.
+3. The merged content is validated; the result (packs, error and warning counts) goes to the log, the event
+   log and the status bar (`content v1.0.0 example+my_mod`; the version is the base pack's).
 
 The mods directory is `mods/` in the working directory, or the path in `IDLE_FANTASY_MODS`. It is player data
 and is not committed (`.gitignore`).
 
-A mod is a directory laid out like `sdk/content`, usually partial: a file it does not have changes nothing.
-The SDK rules apply: a later layer replaces whole entries, `null` removes one, an unknown `.json` file is an
-error, and `layer.json` may give the mod a `name`, a `version` and `ignore` patterns (`.*`, `_*` and
-`layer.json` are always ignored). The client reads the files (the SDK does no IO) through `ModDir`, its own
-`ContentSource`.
+A mod is a content pack (ADR 0011 in the SDK): a folder whose `content.index.toml` gives its `id` (equal to
+the folder name), `name`, `version`, `kind = "mod"` and `format`. Its data lives in `data/<namespace>/<table>/*.json`.
+Entries in `data/<mod id>/` are the mod's own (`my_mod:key`); entries in the base's folder (`data/example/`)
+override the base, and a bare key there is the base's id. The SDK rules apply: a later pack replaces whole
+entries, `null` removes one, an unknown file is an error, and the index may add `ignore` patterns and
+`replace_paths`. The client reads the files (the SDK does no IO) through `ModDir`, its own `ContentSource`.
 
 If the mod set fails to load (invalid JSON, an unknown file, the same name twice, ...), the client logs the
 error with the mod's name, drops all mods and starts with the base alone; the event log says `Mods disabled`.
@@ -29,8 +30,10 @@ error with the mod's name, drops all mods and starts with the base alone; the ev
 mods/
   load_order.txt        harder_mining
   harder_mining/
-    layer.json          { "name": "harder_mining", "version": "0.1.0" }
-    ores.json           { "iron_ore": { ..., "requires": { "skill_level": { "skill": "fishing", "level": 99 } } },
+    content.index.toml  id = "harder_mining"  name = "Harder mining"  version = "0.1.0"
+                        kind = "mod"  format = { min = 1, max = 1 }
+    data/example/ores/ores.json
+                        { "iron_ore": { ..., "requires": { "skill_level": { "skill": "fishing", "level": 99 } } },
                           "coal": null }
 ```
 
